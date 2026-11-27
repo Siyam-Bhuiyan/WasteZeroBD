@@ -2,9 +2,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import Stripe from 'stripe';
 
-const stripe = new Stripe("sk_test_51PMqS2GhvT5slJMQNAszBQF17cNHYnzWv1mmUWyVAQ2dEGlj7R541NWX27QiIwHuhLPNan0lGMdI9qwfN6jSKVw900OdOYnKDC", {
-  apiVersion: "2022-11-15" as any,
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'GET') {

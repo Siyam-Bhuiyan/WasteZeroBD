@@ -24,23 +24,26 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Web3Auth } from "@web3auth/modal";
-import { CHAIN_NAMESPACES, IProvider, WEB3AUTH_NETWORK } from "@web3auth/base";
-import { EthereumPrivateKeyProvider } from "@web3auth/ethereum-provider";
 import {
-  createUser,
+  Web3Auth,
+  CHAIN_NAMESPACES,
+  CONNECTOR_EVENTS,
+  WALLET_CONNECTORS,
+  WEB3AUTH_NETWORK,
+} from "@web3auth/modal";
+import {
   getUnreadNotifications,
   getUserBalance,
   getUserByEmail,
   markNotificationAsRead,
 } from "@/utils/db/actions";
 
-const clientID = "BFpR6wWj7Qdf9y1Gjyca6XcSBzhpYZ4fk5LiGiurjFmKg5UovV5rl3yii41-0C0Xb8Ur-zlbmT6h1H9tzXMu6Dc";
+const clientID = process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID!;
 
 const chainConfig = {
   chainNamespace: CHAIN_NAMESPACES.EIP155,
   chainId: "0xaa36a7",
-  rpcTarget: "https://rpc.ankr.com/eth_sepolia",
+  rpcTarget: "https://ethereum-sepolia-rpc.publicnode.com",
   displayName: "Ethereum Sepolia Testnet",
   blockExplorerUrl: "https://sepolia.etherscan.io",
   ticker: "ETH",
@@ -48,15 +51,26 @@ const chainConfig = {
   logo: "https://cryptologos.cc/logos/ethereum-eth-logo.png",
 };
 
-const privateKeyProvider = new EthereumPrivateKeyProvider({
-  config: { chainConfig },
-});
-
 const web3auth = new Web3Auth({
   clientId: clientID,
   web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
-  privateKeyProvider,
+  chains: [chainConfig],
+  defaultChainId: chainConfig.chainId,
+  // Only offer email and social logins: accounts here are identified by email,
+  // which wallet logins do not provide.
+  multiInjectedProviderDiscovery: false,
+  modalConfig: {
+    hideWalletDiscovery: true,
+    connectors: {
+      // The SDK expects an auth entry whenever `connectors` is set.
+      [WALLET_CONNECTORS.AUTH]: { label: "auth", loginMethods: {} },
+      [WALLET_CONNECTORS.METAMASK]: { label: "MetaMask", showOnModal: false },
+    },
+  },
 });
+
+// init() must only run once, even if the effect runs again.
+let web3authReady: Promise<void> | null = null;
 
 type HeaderProps = {
   onMenuClick: () => void;
@@ -64,7 +78,6 @@ type HeaderProps = {
 };
 
 export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
-  const [provider, setProvider] = useState<IProvider | null>(null);
   const [isLoggedIn, setLoggedIn] = useState(false);
   const [userInfo, setUserInfo] = useState<any>(null);
   const [notification, setNotification] = useState<any[]>([]);
@@ -72,69 +85,68 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
   const pathname = usePathname();
 
   useEffect(() => {
-    const initWeb3Auth = async () => {
+    // Runs after a fresh login and when a saved session is restored.
+    const handleConnected = async () => {
       try {
-        console.log("Initializing Web3Auth...");
-        await web3auth.initModal();
-        console.log("Web3Auth initialized successfully.");
+        const user = await web3auth.getUserInfo();
+        setLoggedIn(true);
+        setUserInfo(user);
 
-        if (web3auth.connected) {
-          setProvider(web3auth.provider);
-          setLoggedIn(true);
+        if (user.email) {
+          const name = user.name || "Anonymous User";
+          localStorage.setItem("userEmail", user.email);
+          localStorage.setItem("userName", name);
+          const response = await fetch("/api/users", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: user.email, name }),
+          });
 
-          const user = await web3auth.getUserInfo();
-          setUserInfo(user);
+          if (!response.ok) {
+            throw new Error("Failed to create or fetch user.");
+          }
 
-          if (user.email) {
-            localStorage.setItem("userEmail", user.email);
-            await createUser(user.email, user.name || "Anonymous User");
+          const data = await response.json();
+          if (data.userId) {
+            localStorage.setItem("userId", data.userId);
           }
         }
       } catch (error) {
+        console.error("Error loading the logged-in user:", error);
+      }
+    };
+
+    web3auth.on(CONNECTOR_EVENTS.CONNECTED, handleConnected);
+
+    const initWeb3Auth = async () => {
+      try {
+        web3authReady ??= web3auth.init();
+        await web3authReady;
+        console.log("Web3Auth initialized successfully.");
+        if (web3auth.connected) await handleConnected();
+      } catch (error) {
+        web3authReady = null;
         console.error("Error initializing Web3Auth:", error);
       }
     };
 
     initWeb3Auth();
+    return () => {
+      web3auth.removeListener(CONNECTOR_EVENTS.CONNECTED, handleConnected);
+    };
   }, []);
 
   const login = async () => {
     try {
-      const web3AuthProvider = await web3auth.connect();
-      setProvider(web3AuthProvider);
-      setLoggedIn(true);
-  
-      const user = await web3auth.getUserInfo();
-      setUserInfo(user);
-  
-      if (user.email) {
-        localStorage.setItem("userEmail", user.email);
-        localStorage.setItem("userName", user.name || "Anonymous User"); // Ensure userName is stored
-        const response = await fetch("/api/users", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: user.email, name: user.name || "Anonymous User" }),
-        });
-  
-        if (!response.ok) {
-          throw new Error("Failed to create or fetch user.");
-        }
-  
-        const data = await response.json();
-        if (data.userId) {
-          localStorage.setItem("userId", data.userId);
-        }
-      }
+      await web3auth.connect();
     } catch (error) {
       console.error("Error during login:", error);
     }
   };
-  
 
   const logout = async () => {
     try {
       await web3auth.logout();
-      setProvider(null);
       setLoggedIn(false);
       setUserInfo(null);
       localStorage.removeItem("userEmail");

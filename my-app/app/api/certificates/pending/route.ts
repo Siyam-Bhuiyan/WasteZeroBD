@@ -4,6 +4,8 @@ import { CertificateReviews } from "@/utils/db/schema";
 import { eq, sql } from "drizzle-orm";
 
 // Removed the `SET enable_result_cache` query
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     // Use raw SQL to fetch pending reviews

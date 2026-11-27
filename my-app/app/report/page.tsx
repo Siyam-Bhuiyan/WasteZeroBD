@@ -4,11 +4,11 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { Upload, CheckCircle, Loader, Navigation, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import { geminiModel } from "@/lib/gemini";
 import { createUser, getUserByEmail, createReport, getRecentReports } from '@/utils/db/actions'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-hot-toast'
-import { OpenStreetMapProvider, SearchResult, RawResult } from 'leaflet-geosearch'
+import type { SearchResult, RawResult } from 'leaflet-geosearch'
 
 // Dynamically import the Map component with no SSR
 const MapComponent = dynamic(() => import('@/components/Map'), {
@@ -20,8 +20,13 @@ const MapComponent = dynamic(() => import('@/components/Map'), {
   )
 })
 
-const provider = new OpenStreetMapProvider();
-const geminiApiKey = 'AIzaSyBQ-KCx7JC2ksgGCEIKosnfDNqzl6qgf2w';
+// Loaded on demand: the library needs `window`, which is missing on the server.
+const provider = {
+  async search(options: { query: string }) {
+    const { OpenStreetMapProvider } = await import('leaflet-geosearch')
+    return new OpenStreetMapProvider().search(options)
+  },
+}
 
 interface Report {
   id: number;
@@ -131,8 +136,7 @@ export default function ReportPage() {
     setVerificationStatus('verifying');
   
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = geminiModel;
   
       const base64Data = await readFileAsBase64(file);
   
@@ -204,7 +208,7 @@ export default function ReportPage() {
         newReport.location,
         newReport.type,
         newReport.amount,
-        preview ?? undefined,
+        { url: preview ?? undefined },
         'report',
         verificationResult ? JSON.stringify(verificationResult) : undefined
       );

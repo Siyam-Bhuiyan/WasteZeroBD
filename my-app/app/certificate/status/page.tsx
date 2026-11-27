@@ -1,17 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { loadStripe } from "@stripe/stripe-js";
 import jsPDF from "jspdf";
-const CertificateStatus: React.FC = () => {
+const CertificateStatusContent: React.FC = () => {
   const [paymentStatus, setPaymentStatus] = useState(false);
   const [loading, setLoading] = useState(false);
   const [approved, setApproved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const router = useRouter();
-  const userEmail= localStorage.getItem('userEmail')
   useEffect(() => {
     const checkApprovalStatus = async () => {
       try {
@@ -73,12 +71,8 @@ const CertificateStatus: React.FC = () => {
         throw new Error("Failed to create payment session");
       }
 
-      const { sessionId } = await response.json();
-
-      const stripe = await loadStripe("pk_test_51PMqS2GhvT5slJMQ88OIGK4hnLOJQ3MtXOgVFd5y75wzA63FMoy5cIre7yNblPkaURi5cm7fm0mSr3TJAwSezxlJ00JA67URdL");
-      if (stripe) {
-        await stripe.redirectToCheckout({ sessionId });
-      }
+      const { url } = await response.json();
+      window.location.assign(url);
     } catch (error) {
       console.error("Error during payment:", error);
       alert("Payment failed. Please try again.");
@@ -131,5 +125,11 @@ const CertificateStatus: React.FC = () => {
     </div>
   );
 };
+
+const CertificateStatus: React.FC = () => (
+  <Suspense fallback={<div>Loading...</div>}>
+    <CertificateStatusContent />
+  </Suspense>
+);
 
 export default CertificateStatus;

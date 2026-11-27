@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-const stripe = new Stripe('sk_test_51PMqS2GhvT5slJMQNAszBQF17cNHYnzWv1mmUWyVAQ2dEGlj7R541NWX27QiIwHuhLPNan0lGMdI9qwfN6jSKVw900OdOYnKDC', {
-  apiVersion: "2022-11-15" as any,
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST() {
   try {
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ["card"],
+      allowed_payment_method_types: ["card"],
       line_items: [
         {
           price_data: {
@@ -20,11 +18,13 @@ export async function POST() {
         },
       ],
       mode: "payment",
+      // Show the fee in USD instead of converting it to the visitor's currency.
+      adaptive_pricing: { enabled: false },
       success_url: `http://localhost:3000/certificate/status?success=true`,
       cancel_url: `http://localhost:3000/certificate/status?canceled=true`,
     });
 
-    return NextResponse.json({ sessionId: session.id }, { status: 200 });
+    return NextResponse.json({ sessionId: session.id, url: session.url }, { status: 200 });
   } catch (error) {
     let errorMessage = "Unknown error occurred.";
     if (error instanceof Error) {

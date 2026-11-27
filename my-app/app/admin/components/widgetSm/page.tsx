@@ -1,3 +1,4 @@
+"use client";
 import "./widgetSm.css";
 import { Visibility } from "@mui/icons-material";
 import { useEffect, useState } from "react";

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Upload, Loader, CheckCircle, Download, Camera, History, Trash2, Recycle, Info, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { geminiModel } from "@/lib/gemini";
 import { jsPDF } from 'jspdf';
 import { toast } from 'react-hot-toast';
 import {
@@ -26,7 +26,6 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 
-const geminiApiKey = 'AIzaSyBQ-KCx7JC2ksgGCEIKosnfDNqzl6qgf2w';
 
 interface RecyclingRecommendation {
   method: string;
@@ -110,8 +109,7 @@ export default function RecyclingRecommendationsPage() {
 
     setLoading(true);
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      const model = geminiModel;
 
       const base64Data = await readFileAsBase64(file);
 

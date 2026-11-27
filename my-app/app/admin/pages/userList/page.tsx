@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import "./userList.css";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
-import { DeleteOutline } from "@mui/icons-material";
+import { DeleteOutlined as DeleteOutline } from "@mui/icons-material";
 import Link from "next/link";
 
 interface User {

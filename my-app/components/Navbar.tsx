@@ -2,7 +2,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FC, SVGProps } from "react";
-import { MapPin, Trash, Heart, Medal, Settings, Home, Recycle, Page } from "lucide-react";
+import { MapPin, Trash, Heart, Medal, Settings, Home, Recycle } from "lucide-react";
 
 interface NavbarItem {
   href: string;

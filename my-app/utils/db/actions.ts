@@ -1,3 +1,4 @@
+"use server";
 //utils/db/actions.ts
 import { db } from './dbConfig';
 import { Users,CertificateReviews,Reports, Rewards, CollectedWastes, Notifications, Transactions, Certificates } from './schema';
@@ -147,7 +148,8 @@ export async function createReport(
   location: string,
   wasteType: string,
   amount: string,
-  imageUrl?: string,
+  // In an object because React caps long strings passed directly to server actions.
+  image?: { url?: string },
   type?: string,
   verificationResult?: any
 ) {
@@ -159,7 +161,7 @@ export async function createReport(
         location,
         wasteType,
         amount,
-        imageUrl,
+        imageUrl: image?.url,
         verificationResult,
         status: "pending",
       })

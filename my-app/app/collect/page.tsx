@@ -6,10 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from 'react-hot-toast'
 import { getWasteCollectionTasks, updateTaskStatus, saveReward, saveCollectedWaste, getUserByEmail } from '@/utils/db/actions'
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import { geminiModel } from "@/lib/gemini";
 
-// Make sure to set your Gemini API key in your environment variables
-const geminiApiKey = 'AIzaSyBHsDwAUeSLBwze08tuF3Yukz90jeU5nE0';
 
 type CollectionTask = {
   id: number
@@ -120,8 +118,7 @@ export default function CollectPage() {
     setVerificationStatus('verifying')
   
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey!)
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
+      const model = geminiModel;
   
       const base64Data = readFileAsBase64(verificationImage)
   

@@ -5,7 +5,7 @@ import "./user.css";
 import {
   CalendarToday,
   LocationSearching,
-  MailOutline,
+  MailOutlined as MailOutline,
   PermIdentity,
   PhoneAndroid,
   Publish,

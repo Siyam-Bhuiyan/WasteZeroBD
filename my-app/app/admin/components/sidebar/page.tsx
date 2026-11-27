@@ -1,3 +1,4 @@
+"use client";
 import React, { useEffect, useState } from "react";
 import "./sidebar.css";
 import {
@@ -8,10 +9,10 @@ import {
   Storefront,
   AttachMoney,
   BarChart,
-  MailOutline,
+  MailOutlined as MailOutline,
   DynamicFeed,
-  ChatBubbleOutline,
-  WorkOutline,
+  ChatBubbleOutlined as ChatBubbleOutline,
+  WorkOutlined as WorkOutline,
   Report,
   Delete,
   Badge as BadgeIcon,
