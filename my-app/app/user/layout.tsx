@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import Header from "@/components/Header";
+import Header from "@/components/header";
 import Sidebar from "@/components/Sidebar";
 import Script from "next/script";
 import "./globals.css";

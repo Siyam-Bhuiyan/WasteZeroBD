@@ -20,9 +20,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
-import { Web3Auth } from "@web3auth/modal";
-import { CHAIN_NAMESPACES, IProvider, WEB3AUTH_NETWORK } from "@web3auth/base";
-import { EthereumPrivateKeyProvider } from "@web3auth/ethereum-provider";
+import { Web3Auth, CHAIN_NAMESPACES, CONNECTOR_EVENTS, WALLET_CONNECTORS, WEB3AUTH_NETWORK } from "@web3auth/modal";
 import { toast } from "react-hot-toast";
 
 const clientID =
@@ -31,22 +29,43 @@ const clientID =
 const chainConfig = {
     chainNamespace: CHAIN_NAMESPACES.EIP155,
     chainId: "0xaa36a7",
-    rpcTarget: "https://rpc.ankr.com/eth_sepolia",
+    rpcTarget: "https://sepolia.gateway.tenderly.co",
     displayName: "Ethereum Sepolia Testnet",
     blockExplorerUrl: "https://sepolia.etherscan.io",
     ticker: "ETH",
     tickerName: "Ethereum",
+    logo: "https://images.toruswallet.io/eth.svg",
 };
-
-const privateKeyProvider = new EthereumPrivateKeyProvider({
-    config: { chainConfig },
-});
 
 const web3auth = new Web3Auth({
     clientId: clientID,
     web3AuthNetwork: WEB3AUTH_NETWORK.SAPPHIRE_DEVNET,
-    privateKeyProvider,
+    chains: [chainConfig],
+    defaultChainId: chainConfig.chainId,
+    // Accounts here are identified by email, so offer only email and social logins.
+    multiInjectedProviderDiscovery: false,
+    modalConfig: {
+        hideWalletDiscovery: true,
+        connectors: {
+            // The SDK expects an auth entry whenever `connectors` is set.
+            [WALLET_CONNECTORS.AUTH]: { label: "auth", loginMethods: {} },
+            [WALLET_CONNECTORS.METAMASK]: { label: "MetaMask", showOnModal: false },
+        },
+    },
 });
+
+// init() downloads settings from Web3Auth, which can be slow, and must not run twice.
+// Page load and the Login button share one attempt; a failed attempt can be retried.
+let web3authReady: Promise<void> | null = null;
+const prepareWeb3Auth = () => {
+    web3authReady ??= web3auth
+        .init()
+        .catch((error) => {
+            web3authReady = null;
+            throw error;
+        });
+    return web3authReady;
+};
 
 type HeaderProps = {
     onMenuClick: () => void;
@@ -54,7 +73,6 @@ type HeaderProps = {
 };
 
 export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
-    const [provider, setProvider] = useState<IProvider | null>(null);
     const [isLoggedIn, setLoggedIn] = useState(false);
     const [userInfo, setUserInfo] = useState<any>(null);
     const [notification, setNotification] = useState<any[]>([]);
@@ -62,6 +80,7 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
     const [userEmail, setUserEmail] = useState<string | null>(null);
     const [userName, setUserName] = useState<string | null>(null);
     const [userId, setUserId] = useState<string | null>(null);
+    const [isPreparing, setPreparing] = useState(true);
 
     // Function to initialize the user
     const initializeUser = async () => {
@@ -108,38 +127,55 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
 
     // Effect to initialize Web3Auth on component mount
     useEffect(() => {
+        let userRequested = false;
+
+        // Runs after signing in and when a saved session is restored
+        const handleConnected = async (event?: { reconnected?: boolean }) => {
+            userRequested = true;
+            try {
+                setLoggedIn(true);
+                const user = await initializeUser();
+                setUserInfo(user);
+                if (event && !event.reconnected) toast.success("Login successful.");
+            } catch (error: any) {
+                console.error("Login failed:", error.message);
+                toast.error(error.message || "Login failed.");
+            }
+        };
+        web3auth.on(CONNECTOR_EVENTS.CONNECTED, handleConnected);
+
         const initWeb3Auth = async () => {
             try {
-                await web3auth.initModal();
-                localStorage.removeItem("userId");
-                localStorage.removeItem("userName");
-                localStorage.removeItem("userEmail");
-
-                if (web3auth.connected) {
-                    setProvider(web3auth.provider);
-                    setLoggedIn(true);
-                    const user = await initializeUser();
-                    setUserInfo(user);
+                await prepareWeb3Auth();
+                setPreparing(false);
+                if (!web3auth.connected) {
+                    localStorage.removeItem("userId");
+                    localStorage.removeItem("userName");
+                    localStorage.removeItem("userEmail");
+                } else if (!userRequested) {
+                    // Already connected before this component started listening
+                    await handleConnected();
                 }
             } catch (error: any) {
                 toast.error(error.message || "Failed to initialize Web3Auth.");
+            } finally {
+                setPreparing(false);
             }
         };
 
         initWeb3Auth();
+
+        return () => {
+            web3auth.removeListener(CONNECTOR_EVENTS.CONNECTED, handleConnected);
+        };
     }, []);
 
     // Function to log in
     const login = async () => {
         try {
-            const web3AuthProvider = await web3auth.connect();
-            setProvider(web3AuthProvider);
-            setLoggedIn(true);
-
-            const user = await initializeUser();
-            setUserInfo(user);
-
-            toast.success("Login successful.");
+            setPreparing(true);
+            await prepareWeb3Auth().finally(() => setPreparing(false));
+            await web3auth.connect();
         } catch (error: any) {
             console.error("Login failed:", error.message);
             toast.error(error.message || "Login failed.");
@@ -150,7 +186,6 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
     const logout = async () => {
         try {
             await web3auth.logout();
-            setProvider(null);
             setLoggedIn(false);
             setUserInfo(null);
             localStorage.removeItem("userEmail");
@@ -300,8 +335,8 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
                     </div>
 
                     {!isLoggedIn ? (
-                        <Button onClick={login} className="bg-white text-black font-medium px-6 rounded-full shadow-md">
-                            Login
+                        <Button onClick={login} disabled={isPreparing} className="bg-white text-black font-medium px-6 rounded-full shadow-md">
+                            {isPreparing ? "Loading..." : "Login"}
                             <LogIn className="ml-2 h-5 w-5" />
                         </Button>
                     ) : (
