@@ -12,7 +12,7 @@ export default function CleanerList() {
     const fetchCleaners = async () => {
       try {
         // Correct API fetch URL
-        const res = await fetch(`/api/residential/cleaners?location=${location}`);
+        const res = await fetch(`/user/api/residential/cleaners?location=${location}`);
         const data = await res.json();
         setCleaners(data);
         if (data.length === 0) {

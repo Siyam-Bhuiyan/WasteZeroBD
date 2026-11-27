@@ -1,8 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import {
-  Alert,
-  AlertDescription,
   Calendar,
   Phone,
   Trash2,
@@ -118,12 +116,12 @@ export default function ResidentialPage() {
 
                 {/* Status Alerts */}
                 {formStatus === "success" && (
-                  <Alert className="bg-green-50 border-green-200">
+                  <div className="flex gap-2 p-4 rounded-lg bg-green-50 border border-green-200">
                     <CheckCircle className="h-5 w-5 text-[#047857]" />
-                    <AlertDescription className="text-[#047857]">
+                    <p className="text-[#047857]">
                       Your service request has been submitted successfully!
-                    </AlertDescription>
-                  </Alert>
+                    </p>
+                  </div>
                 )}
 
                 {/* Service Form Component */}

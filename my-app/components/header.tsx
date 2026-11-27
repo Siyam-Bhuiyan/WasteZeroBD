@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import axios from "axios";
+import { useRouter } from "next/navigation";
+import { getUserBalance, markNotificationAsRead } from "@/utils/db/actions";
 import {
     Menu,
     ChevronDown,
@@ -73,6 +74,7 @@ type HeaderProps = {
 };
 
 export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
+    const router = useRouter();
     const [isLoggedIn, setLoggedIn] = useState(false);
     const [userInfo, setUserInfo] = useState<any>(null);
     const [notification, setNotification] = useState<any[]>([]);
@@ -94,17 +96,15 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
             console.log("User email:", user.email);
             console.log("User name:", user.name);
 
+            // Get the user ID, creating the account on first login
+            const fetchedUserId = await ensureUser(user.email, user.name);
+
             // Check if the user is banned
             const isBanned = await checkBanStatus(user.email);
             if (isBanned) {
-                toast.error("You have been banned! Contact Admin for further assistance.");
-                throw new Error("Banned user.");
-            }
-
-            // Fetch user ID
-            const fetchedUserId = await fetchUserId(user.email);
-            if (!fetchedUserId) {
-                throw new Error("User ID not found for the given email.");
+                await web3auth.logout();
+                setLoggedIn(false);
+                throw new Error("You have been banned! Contact Admin for further assistance.");
             }
 
             // Store user data in state and localStorage
@@ -115,8 +115,11 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
             localStorage.setItem("userName", user.name);
             localStorage.setItem("userId", fetchedUserId);
 
-            // Fetch notifications
-            await fetchNotifications(fetchedUserId);
+            // Fetch notifications and points
+            await Promise.all([
+                fetchNotifications(fetchedUserId),
+                getUserBalance(Number(fetchedUserId)).then(setBalance),
+            ]);
 
             return user; // Return user for further use if needed
         } catch (error: any) {
@@ -188,6 +191,8 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
             await web3auth.logout();
             setLoggedIn(false);
             setUserInfo(null);
+            setNotification([]);
+            setBalance(0);
             localStorage.removeItem("userEmail");
             localStorage.removeItem("userId");
             localStorage.removeItem("userName");
@@ -217,30 +222,18 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
         }
     };
 
-    // Fetch user ID
-    const fetchUserId = async (email: string): Promise<string | null> => {
-        try {
-            console.log("Fetching user ID for email:", email);
-
-            const response = await fetch(`/user/api/fetchUserByEmail?email=${encodeURIComponent(email)}`, {
-                method: "GET",
-            });
-
-            console.log("Response status:", response.status);
-
-            if (!response.ok) {
-                console.error("Error fetching user ID:", response.statusText);
-                throw new Error(`Failed to fetch user ID: ${response.statusText}`);
-            }
-
-            const data = await response.json();
-            console.log("User ID fetch response data:", data);
-
-            return data.userId || null;
-        } catch (err: any) {
-            console.error("Error in fetchUserId:", err.message);
-            return null;
+    // Returns the user's ID, creating the account if this email is new
+    const ensureUser = async (email: string, name: string): Promise<string> => {
+        const response = await fetch(`/user/api/users`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, name }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.userId) {
+            throw new Error("Could not load your account. Please try again.");
         }
+        return String(data.userId);
     };
 
     // Fetch notifications
@@ -257,30 +250,14 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
         }
     };
 
-    // Handle payment
-    const handlePayment = async (notificationId: number, amount: number, type: string) => {
-        if (!userEmail || !userName) {
-            toast.error("User information is missing. Please log in.");
+    // Only cleaner assignments need payment; other notifications are just marked as read
+    const handleNotification = async (n: { id: number; type: string }) => {
+        if (n.type === "assignment") {
+            router.push(`/user/payment?type=residential&amount=500&notification=${n.id}`);
             return;
         }
-
-        try {
-            const result = await axios.post("/user/api/sslcommerz-intent/sslcommerz/create-payment", {
-                amount,
-                userEmail,
-                userName,
-                type:'residential',
-            });
-
-            if (result.data.success && result.data.url) {
-                window.location.href = result.data.url;
-            } else {
-                toast.error("Failed to initiate payment.");
-            }
-        } catch (error: any) {
-            console.error("Error during payment:", error.message);
-            toast.error(error.response?.data?.message || "Payment failed. Please try again.");
-        }
+        setNotification((list) => list.filter((item) => item.id !== n.id));
+        await markNotificationAsRead(n.id);
     };
 
     return (
@@ -312,7 +289,7 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
                                 notification.map((n, index) => (
                                     <DropdownMenuItem
                                         key={n.id || `notification-${index}`}
-                                        onClick={() => handlePayment(n.id, 500, "residential")}
+                                        onClick={() => handleNotification(n)}
                                         className="hover:bg-gray-800 cursor-pointer"
                                     >
                                         <div className="flex flex-col">
@@ -352,7 +329,7 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56 bg-black text-white border border-gray-700">
                                 <DropdownMenuItem className="hover:bg-gray-800">
-                                    <Link href="/profile" className="flex items-center gap-2">
+                                    <Link href="/user/profile" className="flex items-center gap-2">
                                         <User className="h-4 w-4" />
                                         Profile
                                     </Link>

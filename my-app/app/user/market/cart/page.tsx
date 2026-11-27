@@ -103,7 +103,7 @@ const Cart = () => {
       <div className="max-w-7xl mx-auto p-6">
         <div className="mb-6">
           <button
-            onClick={() => router.push("/market/buy")}
+            onClick={() => router.push("/user/market/buy")}
             className="flex items-center text-green-600 hover:text-green-700"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
@@ -117,7 +117,7 @@ const Cart = () => {
           <div className="text-center py-12">
             <p className="text-gray-600 text-lg mb-4">Your cart is empty</p>
             <button
-              onClick={() => router.push("/market/buy")}
+              onClick={() => router.push("/user/market/buy")}
               className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700"
             >
               Continue Shopping

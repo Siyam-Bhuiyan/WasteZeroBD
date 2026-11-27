@@ -4,19 +4,23 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { jsPDF } from "jspdf";
-import { getUserStatistics } from "@/utils/db/actions";
+import { getUserCertificateStats } from "@/utils/db/actions";
 
 export default function CertificatePage() {
   const [userStats, setUserStats] = useState({
     totalPoints: 0,
     reportedWastes: 0,
     collectedWastes: 0,
+    name: "",
   });
   const [certificateType, setCertificateType] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
-      const stats = await getUserStatistics(); // Mock function from actions
+      const userId = Number(localStorage.getItem("userId"));
+      if (!userId) return;
+      const { points, ...rest } = await getUserCertificateStats(userId);
+      const stats = { ...rest, totalPoints: points };
       setUserStats(stats);
 
       // Determine Certificate Type

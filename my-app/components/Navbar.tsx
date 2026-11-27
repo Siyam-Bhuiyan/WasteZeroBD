@@ -52,11 +52,11 @@ export default function Navbar({ open }: NavbarProps) {
         </div>
         {/* Settings Button (optional, you can center it or remove it) */}
         <div className="ml-8">
-          <Link href="/settings" passHref>
+          <Link href="/user/profile" passHref>
             <Button
-              variant={pathname === "/settings" ? "secondary" : "outline"}
+              variant={pathname === "/user/profile" ? "secondary" : "outline"}
               className={`px-4 py-2 ${
-                pathname === "/settings"
+                pathname === "/user/profile"
                   ? "bg-[#006A4E] text-white"
                   : "text-gray-600 border-gray-300 hover:bg-gray-50 hover:text-gray-800"
               }`}

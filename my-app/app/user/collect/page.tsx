@@ -24,10 +24,8 @@ import {
   saveCollectedWaste,
   getUserByEmail,
 } from "@/utils/db/actions";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { analyzeWaste } from "@/utils/ai";
 
-// Make sure to set your Gemini API key in your environment variables
-const geminiApiKey = "AIzaSyBHsDwAUeSLBwze08tuF3Yukz90jeU5nE0";
 
 type CollectionTask = {
   id: number;
@@ -140,10 +138,6 @@ export default function CollectPage() {
     }
   };
 
-  const readFileAsBase64 = (dataUrl: string): string => {
-    return dataUrl.split(",")[1];
-  };
-
   const handleVerify = async () => {
     if (!selectedTask || !verificationImage || !user) {
       toast.error("Missing required information for verification.");
@@ -153,43 +147,10 @@ export default function CollectPage() {
     setVerificationStatus("verifying");
 
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey!);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-      const base64Data = readFileAsBase64(verificationImage);
-
-      const imageParts = [
-        {
-          inlineData: {
-            data: base64Data,
-            mimeType: "image/jpeg", // Adjust this if you know the exact type
-          },
-        },
-      ];
-
-      const prompt = `You are an expert in waste management and recycling. Analyze this image and provide:
-        1. Confirm if the waste type matches: ${selectedTask.wasteType}
-        2. Estimate if the quantity matches: ${selectedTask.amount}
-        3. Your confidence level in this assessment (as a percentage)
-        
-        Respond in JSON format like this:
-        {
-          "wasteTypeMatch": true/false,
-          "quantityMatch": true/false,
-          "confidence": confidence level as a number between 0 and 1
-        }`;
-
-      const result = await model.generateContent([prompt, ...imageParts]);
-      const response = await result.response;
-      const text = response.text();
-
-      try {
-        // Clean the response text: remove the JSON markdown formatting
-        const cleanedText = text.replace(/json\n|\n/g, "").trim();
-
-        // Parse the cleaned-up text
-        const parsedResult = JSON.parse(cleanedText);
-
+      const parsedResult = await analyzeWaste("verify", verificationImage, {
+        wasteType: selectedTask.wasteType,
+        amount: selectedTask.amount,
+      });
         setVerificationResult({
           wasteTypeMatch: parsedResult.wasteTypeMatch,
           quantityMatch: parsedResult.quantityMatch,
@@ -228,10 +189,6 @@ export default function CollectPage() {
             }
           );
         }
-      } catch (error) {
-        console.error("Failed to parse JSON response:", text);
-        setVerificationStatus("failure");
-      }
     } catch (error) {
       console.error("Error verifying waste:", error);
       setVerificationStatus("failure");

@@ -3,12 +3,11 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
-import axios, { AxiosResponse } from "axios";
 import { toast } from "react-hot-toast";
 
 const CheckoutForm = () => {
   const router = useRouter();
-  const [userEmail, setUserEmail] = useState<string | null>("");
+  const [total, setTotal] = useState(0);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -20,11 +19,9 @@ const CheckoutForm = () => {
   });
 
   useEffect(() => {
-    setUserEmail(localStorage.getItem("userEmail"));
+    const cart = JSON.parse(localStorage.getItem("cartItems") || "[]");
+    setTotal(cart.reduce((sum: number, item: any) => sum + item.price * item.quantity, 0));
   }, []);
-
-  const [loading, setLoading] = useState(false);
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -33,35 +30,18 @@ const CheckoutForm = () => {
     }));
   };
 
-  const handleSslCommerz = async (e: React.FormEvent) => {
+  const handleCheckout = (e: React.FormEvent) => {
     // Prevent the default form submission behavior
     e.preventDefault();
-
-    setLoading(true);
-
-    try {
-        console.log(userEmail)
-      const result: AxiosResponse<{ success: boolean; url: string }> = await axios.post(
-        "/user/api/sslcommerz-intent/sslcommerz/market",
-        {
-          amount: 500,
-          userEmail: userEmail,
-          userName: "bhuiyan",
-          type: "buySell",
-        }
-      );
-
-      if (result.data.success && result.data.url) {
-        window.location.href = result.data.url;
-      } else {
-        toast.error("Something went wrong during the payment initiation.");
-      }
-    } catch (error: any) {
-      console.error("Error during payment:", error);
-      toast.error(error.response?.data?.message || "Payment failed. Please try again.");
-    } finally {
-      setLoading(false);
+    if (!total) {
+      toast.error("Your cart is empty.");
+      return;
     }
+    if (!localStorage.getItem("userEmail")) {
+      toast.error("Please log in to place an order.");
+      return;
+    }
+    router.push(`/user/payment?type=buySell&amount=${total}`);
   };
 
   return (
@@ -83,7 +63,7 @@ const CheckoutForm = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSslCommerz}>
+          <form onSubmit={handleCheckout}>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -163,14 +143,13 @@ const CheckoutForm = () => {
               </div>
             </div>
 
+            <p className="mt-6 text-right text-lg font-semibold">Order total: Tk {total}</p>
+
             <button
               type="submit"
-              className={`w-full mt-6 py-2 rounded-lg text-white transition-colors ${
-                loading ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"
-              }`}
-              disabled={loading}
+              className="w-full mt-2 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors"
             >
-              {loading ? "Processing..." : "Confirm Order"}
+              Confirm Order
             </button>
           </form>
         </Card>

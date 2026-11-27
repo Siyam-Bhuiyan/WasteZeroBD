@@ -2,9 +2,6 @@
 import "./x.css"
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import axios, { AxiosResponse } from "axios";
-import { toast } from "react-hot-toast";
-import { loadStripe } from "@stripe/stripe-js";
 import Image from "next/image";
 import stripe from "@/assets/stripe.png"
 import sslcommerz from "@/assets/sslcommerz.png"
@@ -17,8 +14,6 @@ const CertificateStatus: React.FC = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const userEmail = localStorage.getItem("userEmail");
-  const userName = localStorage.getItem("userName");
 
   useEffect(() => {
     const checkApprovalStatus = async () => {
@@ -62,73 +57,14 @@ const CertificateStatus: React.FC = () => {
     }
   }, [searchParams, approved]);
 
-  const handleStripe = async () => {
+  // Demo payment: both methods lead to the app's own payment screen
+  const pay = (method: "stripe" | "sslcommerz") => {
     if (!approved) {
       alert("Your certificate has not been approved by the admin yet.");
       return;
     }
-
     setLoading(true);
-    try {
-      const response = await fetch("/user/api/stripe-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userEmail, userName, amount: 500, type: "certificate" }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to create payment session");
-      }
-
-      const { sessionId } = await response.json();
-
-      const stripe = await loadStripe("pk_test_51PMqS2GhvT5slJMQ88OIGK4hnLOJQ3MtXOgVFd5y75wzA63FMoy5cIre7yNblPkaURi5cm7fm0mSr3TJAwSezxlJ00JA67URdL");
-      if (stripe) {
-        await stripe.redirectToCheckout({ sessionId });
-      }
-    } catch (error) {
-      console.error("Error during payment:", error);
-      toast.error("Payment failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSslCommerz = async () => {
-    if (!approved) {
-      alert("Your certificate has not been approved by the admin yet.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      if (!userEmail || !userName) {
-        alert("User information is missing. Please log in.");
-        return;
-      }
-
-      const result: AxiosResponse<{ success: boolean; url: string }> = await axios.post(
-        "/user/api/sslcommerz-intent/sslcommerz/create-payment",
-        {
-          amount: 500,
-          userEmail,
-          userName,
-          type: "certificate",
-        }
-      );
-
-      if (result.data.success && result.data.url) {
-        window.location.href = result.data.url;
-      } else {
-        toast.error("Something went wrong during the payment initiation.");
-      }
-    } catch (error: any) {
-      console.error("Error during payment:", error);
-      toast.error(error.response?.data?.message || "Payment failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    router.push(`/user/payment?type=certificate&amount=500&method=${method}`);
   };
 
   const handleGenerateCertificate = () => {
@@ -187,11 +123,11 @@ const CertificateStatus: React.FC = () => {
           <div className="modal-content">
             <h2>Select Payment Method</h2>
             <div className="payment-options">
-              <button onClick={handleStripe} className="payment-option">
+              <button onClick={() => pay("stripe")} className="payment-option">
                 <Image src={stripe} alt="Stripe" width={100} height={50} />
                 <p>Pay with Stripe</p>
               </button>
-              <button onClick={handleSslCommerz} className="payment-option">
+              <button onClick={() => pay("sslcommerz")} className="payment-option">
                 <Image src={sslcommerz} alt="SSLCommerz" width={100} height={50} />
                 <p>Pay with SSLCommerz</p>
               </button>

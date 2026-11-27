@@ -103,11 +103,10 @@ const BuyWaste = () => {
               <span className="ml-2 text-sm bg-green-500 px-3 py-1 rounded-full">Buyer Portal</span>
             </div>
             <div className="flex items-center space-x-6">
-              <button className="flex items-center space-x-2 hover:text-green-200 transition-colors">
-                <Package className="w-5 h-5" />
-                <span>Orders</span>
-              </button>
-              <button className="flex items-center space-x-2 hover:text-green-200 transition-colors">
+              <button
+                onClick={() => router.push("/user/profile")}
+                className="flex items-center space-x-2 hover:text-green-200 transition-colors"
+              >
                 <User className="w-5 h-5" />
                 <span>Profile</span>
               </button>

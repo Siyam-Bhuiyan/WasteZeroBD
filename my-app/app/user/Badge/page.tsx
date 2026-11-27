@@ -114,7 +114,6 @@ const AchievementBadge = ({ icon: Icon, label, value, color }) => (
 );
 
 const CertificatePage = () => {
-  const userEmail = localStorage.getItem('userName')
   const [userData, setUserData] = useState({
     points: 0,
     reportedWastes: 0,
@@ -129,7 +128,8 @@ const CertificatePage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const userId = 1;
+        const userId = Number(localStorage.getItem('userId'));
+        if (!userId) return;
         const stats = await getUserCertificateStats(userId);
         setUserData({
           ...stats,
@@ -186,7 +186,7 @@ const CertificatePage = () => {
 
           <div className="space-y-4 my-8">
             <p className="text-xl text-gray-600 font-serif">This certificate proudly recognizes</p>
-            <p className="text-4xl font-script text-gray-800 italic mb-2">{userEmail}</p>
+            <p className="text-4xl font-script text-gray-800 italic mb-2">{userData.name}</p>
             <p className="text-lg text-gray-600 font-serif">for outstanding contributions to environmental conservation</p>
           </div>
 

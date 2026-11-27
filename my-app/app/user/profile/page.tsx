@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getUserByEmail, updateUser } from "@/utils/db/actions";
+import { getUserByEmail, updateUser, getUserCertificateStats } from "@/utils/db/actions";
 
 // Simple Avatar Component
 const Avatar = ({ src, fallback, size = "h-32 w-32" }) => (
@@ -82,11 +82,18 @@ export default function ProfilePage() {
             bio: userData.bio || "",
             phone: userData.phone || "",
             location: userData.location || "",
-            joinDate: userData.joinDate || new Date().toISOString().split('T')[0],
-            totalPoints: userData.totalPoints || 0,
-            wastesReported: userData.wastesReported || 0,
-            wastesCollected: userData.wastesCollected || 0,
+            joinDate: "",
+            totalPoints: 0,
+            wastesReported: 0,
+            wastesCollected: 0,
           });
+          const stats = await getUserCertificateStats(userData.id);
+          setFormData((prev) => ({
+            ...prev,
+            totalPoints: stats.points,
+            wastesReported: stats.reportedWastes,
+            wastesCollected: stats.collectedWastes,
+          }));
         }
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -104,8 +111,10 @@ export default function ProfilePage() {
   const handleUpdateProfile = async () => {
     try {
       setLoading(true);
-      await updateUser(user.id, formData);
-      setUser((prev) => ({ ...prev, ...formData }));
+      const saved = await updateUser(user.id, formData);
+      setUser((prev) => ({ ...prev, name: saved.name }));
+      setFormData((prev) => ({ ...prev, name: saved.name }));
+      localStorage.setItem("userName", saved.name);
       setEditing(false);
       alert("Profile updated successfully!");
     } catch (error) {
@@ -114,6 +123,11 @@ export default function ProfilePage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCancel = () => {
+    setFormData((prev) => ({ ...prev, name: user.name }));
+    setEditing(false);
   };
 
   const handleLogout = () => {
@@ -138,7 +152,7 @@ export default function ProfilePage() {
             <div className="text-center pb-2">
               <div className="flex flex-col items-center space-y-4">
                 <Avatar
-                  src={user.avatar || `/api/placeholder/150/150`}
+                  src={user.avatar}
                   fallback={user.name?.charAt(0).toUpperCase() || "U"}
                 />
                 <div className="space-y-1">
@@ -157,7 +171,7 @@ export default function ProfilePage() {
               </div>
               <div className="flex items-center text-gray-600">
                 <span className="mr-2">📅</span>
-                Joined {new Date(user.joinDate).toLocaleDateString()}
+                Joined {new Date(user.createdAt).toLocaleDateString()}
               </div>
               <div className="flex items-center text-gray-600">
                 <span className="mr-2">📱</span>
@@ -262,7 +276,9 @@ export default function ProfilePage() {
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      placeholder="Enter your phone number"
+                      placeholder="Cannot be saved yet"
+                      disabled
+                      className="bg-gray-50"
                     />
                   </div>
                   <div className="space-y-2">
@@ -271,7 +287,9 @@ export default function ProfilePage() {
                       name="location"
                       value={formData.location}
                       onChange={handleInputChange}
-                      placeholder="Enter your location"
+                      placeholder="Cannot be saved yet"
+                      disabled
+                      className="bg-gray-50"
                     />
                   </div>
                 </div>
@@ -281,9 +299,10 @@ export default function ProfilePage() {
                     name="bio"
                     value={formData.bio}
                     onChange={handleInputChange}
-                    placeholder="Tell us about yourself..."
+                    placeholder="Cannot be saved yet"
+                    disabled
                     rows={4}
-                    className="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full border rounded-lg p-2 disabled:bg-gray-50 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
                 <div className="flex items-center gap-4">
@@ -294,7 +313,7 @@ export default function ProfilePage() {
                     💾 {loading ? "Saving..." : "Save Changes"}
                   </Button>
                   <Button
-                    onClick={() => setEditing(false)}
+                    onClick={handleCancel}
                     variant="outline"
                   >
                     ❌ Cancel

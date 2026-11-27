@@ -14,7 +14,7 @@ import {
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { analyzeWaste } from "@/utils/ai";
 import { jsPDF } from "jspdf";
 import { toast } from "react-hot-toast";
 import {
@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const geminiApiKey = "AIzaSyBQ-KCx7JC2ksgGCEIKosnfDNqzl6qgf2w";
 
 interface RecyclingRecommendation {
   method: string;
@@ -141,60 +140,13 @@ export default function RecyclingRecommendationsPage() {
 
     setLoading(true);
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-      const base64Data = await readFileAsBase64(file);
-
-      const imageParts = [
-        {
-          inlineData: {
-            data: base64Data.split(",")[1],
-            mimeType: file.type,
-          },
-        },
-      ];
-
-      const prompt = `You are an expert in waste management and recycling. Analyze this image and provide detailed recycling recommendations:
-
-1. Identify the type of waste and suggest the most appropriate recycling method
-2. Recommend specific recycling facilities or disposal methods
-3. Explain the environmental impact of proper recycling vs improper disposal
-4. Provide practical recommendations for handling and preparing the waste for recycling
-
-Respond in JSON format like this:
-{
-  "method": "detailed description of recycling method",
-  "facilities": "specific facilities and how to find them",
-  "environmentalImpact": "detailed environmental impact analysis",
-  "recommendations": "specific practical steps for recycling this waste"
-}`;
-
-      const result = await model.generateContent([prompt, ...imageParts]);
-      const response = result.response;
-
-      if (response?.candidates?.[0]?.content?.parts?.[0]?.text) {
-        const jsonContent = response.candidates[0].content.parts[0].text
-          .replace(/```json\n|\n```/g, "")
-          .trim();
-
-        try {
-          const parsedResult = JSON.parse(jsonContent);
-          setRecommendation(parsedResult);
-          setHistory((prev) => [
-            ...prev,
-            {
-              timestamp: new Date(),
-              recommendation: parsedResult,
-              imageUrl: preview!,
-            },
-          ]);
-          toast.success("Recycling recommendations generated successfully!");
-        } catch (parseError) {
-          console.error("Failed to parse AI response:", parseError);
-          toast.error("Failed to process recommendations. Please try again.");
-        }
-      }
+      const result = await analyzeWaste("recommend", await readFileAsBase64(file));
+      setRecommendation(result);
+      setHistory((prev) => [
+        ...prev,
+        { timestamp: new Date(), recommendation: result, imageUrl: preview! },
+      ]);
+      toast.success("Recycling recommendations generated successfully!");
     } catch (error) {
       console.error("Error generating recommendations:", error);
       toast.error("Failed to generate recommendations. Please try again.");

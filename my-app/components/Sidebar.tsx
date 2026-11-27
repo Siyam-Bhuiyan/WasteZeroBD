@@ -88,9 +88,9 @@ export default function Sidebar({
 
         {/* Sidebar Footer */}
         <Link
-          href="/settings"
+          href="/user/profile"
           className={`flex items-center px-6 py-3 mt-3 rounded-md font-medium transition-all ${
-            pathname === "/settings"
+            pathname === "/user/profile"
               ? "bg-gray-700 text-white"
               : "text-gray-300 hover:bg-gray-700 hover:text-white"
           }`}

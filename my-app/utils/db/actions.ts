@@ -8,11 +8,12 @@ import jsPDF from 'jspdf';
 // actions.ts
 export async function getUserCertificateStats(userId: number) {
   try {
-    const reports = await getReportsByUserId(userId);
-    const collectedWastes = await getCollectedWastesByCollector(userId);
-    const balance = await getUserBalance(userId);
-    const user = await db.select().from(Users).where(eq(Users.id, userId)).execute();
-
+    const [reports, collectedWastes, balance, user] = await Promise.all([
+      getReportsByUserId(userId),
+      getCollectedWastesByCollector(userId),
+      getUserBalance(userId),
+      db.select().from(Users).where(eq(Users.id, userId)).execute(),
+    ]);
     return {
       points: balance,
       reportedWastes: reports.length,
@@ -49,35 +50,14 @@ export async function createCertificate(userId: number, type: string, stats: {
 }
 
 
-// export async function updateUser(userId: string, userData: any) {
-
-//   try {
-
-//     const response = await fetch(`/api/users/${userId}`, {
-
-//       method: 'PUT',
-
-//       headers: {
-
-//         'Content-Type': 'application/json',
-
-//       },
-
-//       body: JSON.stringify(userData),
-
-//     });
-
-//     return await response.json();
-
-//   } catch (error) {
-
-//     console.error('Error updating user:', error);
-
-//     throw error;
-
-//   }
-
-// }
+// Only the name can be saved: the users table has no phone, location or bio columns.
+export async function updateUser(userId: number, userData: { name: string }) {
+  const name = userData.name.trim();
+  if (!name) throw new Error("Name is required.");
+  const [user] = await db.update(Users).set({ name }).where(eq(Users.id, userId)).returning().execute();
+  if (!user) throw new Error("User not found.");
+  return user;
+}
 
 export async function createUser(email: string, name: string) {
   try {
@@ -200,7 +180,7 @@ export async function getReportsByUserId(userId: number) {
 
 export async function getOrCreateReward(userId: number) {
   try {
-    let [reward] = await db.select().from(Rewards).where(eq(Rewards.userId, userId)).execute();
+    let [reward] = await db.select().from(Rewards).where(eq(Rewards.userId, userId)).orderBy(Rewards.id).limit(1).execute();
     if (!reward) {
       [reward] = await db.insert(Rewards).values({
         userId,
@@ -220,13 +200,15 @@ export async function getOrCreateReward(userId: number) {
 
 export async function updateRewardPoints(userId: number, pointsToAdd: number) {
   try {
+    const reward = await getOrCreateReward(userId);
+    if (!reward) return null;
     const [updatedReward] = await db
       .update(Rewards)
-      .set({ 
-        points: sql`${Rewards.points} + ${pointsToAdd}`,
+      .set({
+        points: sql`greatest(${Rewards.points} + ${pointsToAdd}, 0)`,
         updatedAt: new Date()
       })
-      .where(eq(Rewards.userId, userId))
+      .where(eq(Rewards.id, reward.id))
       .returning()
       .execute();
     return updatedReward;
@@ -325,8 +307,18 @@ export async function updateReportStatus(reportId: number, status: string) {
 
 export async function getRecentReports(limit: number = 10) {
   try {
+    // Photos are large and no list shows them, so they are not downloaded here.
     const reports = await db
-      .select()
+      .select({
+        id: Reports.id,
+        userId: Reports.userId,
+        location: Reports.location,
+        wasteType: Reports.wasteType,
+        amount: Reports.amount,
+        status: Reports.status,
+        createdAt: Reports.createdAt,
+        collectorId: Reports.collectorId,
+      })
       .from(Reports)
       .orderBy(desc(Reports.createdAt))
       .limit(limit)
@@ -338,7 +330,7 @@ export async function getRecentReports(limit: number = 10) {
   }
 }
 
-export async function getWasteCollectionTasks(limit: number = 20) {
+export async function getWasteCollectionTasks(limit: number = 100) {
   try {
     const tasks = await db
       .select({
@@ -351,6 +343,7 @@ export async function getWasteCollectionTasks(limit: number = 20) {
         collectorId: Reports.collectorId,
       })
       .from(Reports)
+      .orderBy(desc(Reports.createdAt))
       .limit(limit)
       .execute();
 
@@ -365,28 +358,11 @@ export async function getWasteCollectionTasks(limit: number = 20) {
 }
 
 export async function saveReward(userId: number, amount: number) {
-  try {
-    const [reward] = await db
-      .insert(Rewards)
-      .values({
-        userId,
-        name: 'Waste Collection Reward',
-        collectionInfo: 'Points earned from waste collection',
-        points: amount,
-        level: 1,
-        isAvailable: true,
-      })
-      .returning()
-      .execute();
-    
-    // Create a transaction for this reward
-    await createTransaction(userId, 'earned_collect', amount, 'Points earned for collecting waste');
-
-    return reward;
-  } catch (error) {
-    console.error("Error saving reward:", error);
-    throw error;
-  }
+  const reward = await updateRewardPoints(userId, amount);
+  if (!reward) throw new Error("Could not save the reward.");
+  // Create a transaction for this reward
+  await createTransaction(userId, 'earned_collect', amount, 'Points earned for collecting waste');
+  return reward;
 }
 
 export async function saveCollectedWaste(reportId: number, collectorId: number, verificationResult: any) {
@@ -427,25 +403,27 @@ export async function updateTaskStatus(reportId: number, newStatus: string, coll
   }
 }
 
+// Leaderboard: one row per user, highest points first
 export async function getAllRewards() {
   try {
+    const total = sql<number>`sum(${Rewards.points})`.mapWith(Number);
     const rewards = await db
       .select({
-        id: Rewards.id,
+        id: sql<number>`min(${Rewards.id})`.mapWith(Number),
         userId: Rewards.userId,
-        points: Rewards.points,
-        level: Rewards.level,
-        createdAt: Rewards.createdAt,
+        points: total,
+        level: sql<number>`max(${Rewards.level})`.mapWith(Number),
+        createdAt: sql<Date>`min(${Rewards.createdAt})`.mapWith(Rewards.createdAt),
         userName: Users.name,
       })
       .from(Rewards)
       .leftJoin(Users, eq(Rewards.userId, Users.id))
-      .orderBy(desc(Rewards.points))
+      .groupBy(Rewards.userId, Users.name)
+      .orderBy(desc(total))
       .execute();
-
     return rewards;
   } catch (error) {
-    console.error("Error fetching all rewards:", error);
+    console.error("Error fetching rewards:", error);
     return [];
   }
 }
@@ -482,51 +460,25 @@ export async function getRewardTransactions(userId: number) {
   }
 }
 
+// Demo reward catalogue
+const REWARD_CATALOGUE = [
+  { id: 1, name: "Reusable Shopping Bag", cost: 20, description: "A cloth bag to replace single-use plastic", collectionInfo: "Collect from the WasteZero office, Dhaka" },
+  { id: 2, name: "Tree Sapling", cost: 50, description: "A sapling to plant near your home", collectionInfo: "Collect from the WasteZero office, Dhaka" },
+  { id: 3, name: "Eco Water Bottle", cost: 100, description: "A refillable steel bottle", collectionInfo: "Delivered within Dhaka" },
+];
+
 export async function getAvailableRewards(userId: number) {
-  try {
-    console.log('Fetching available rewards for user:', userId);
-    
-    // Get user's total points
-    const userTransactions = await getRewardTransactions(userId);
-    const userPoints = userTransactions.reduce((total, transaction) => {
-      return transaction.type.startsWith('earned') ? total + transaction.amount : total - transaction.amount;
-    }, 0);
-
-    console.log('User total points:', userPoints);
-
-    // Get available rewards from the database
-    const dbRewards = await db
-      .select({
-        id: Rewards.id,
-        name: Rewards.name,
-        cost: Rewards.points,
-        description: Rewards.description,
-        collectionInfo: Rewards.collectionInfo,
-      })
-      .from(Rewards)
-      .where(eq(Rewards.isAvailable, true))
-      .execute();
-
-    console.log('Rewards from database:', dbRewards);
-
-    // Combine user points and database rewards
-    const allRewards = [
-      {
-        id: 0, // Use a special ID for user's points
-        name: "Your Points",
-        cost: userPoints,
-        description: "Redeem your earned points",
-        collectionInfo: "Points earned from reporting and collecting waste"
-      },
-      ...dbRewards
-    ];
-
-    console.log('All available rewards:', allRewards);
-    return allRewards;
-  } catch (error) {
-    console.error("Error fetching available rewards:", error);
-    return [];
-  }
+  const userPoints = await getUserBalance(userId);
+  return [
+    {
+      id: 0, // Use a special ID for user's points
+      name: "Your Points",
+      cost: userPoints,
+      description: "Redeem your earned points",
+      collectionInfo: "Points earned from reporting and collecting waste"
+    },
+    ...REWARD_CATALOGUE
+  ];
 }
 
 export async function createTransaction(userId: number, type: 'earned_report' | 'earned_collect' | 'redeemed', amount: number, description: string) {
@@ -543,59 +495,32 @@ export async function createTransaction(userId: number, type: 'earned_report' | 
   }
 }
 
+// Spends points: rewardId 0 redeems everything, otherwise the catalogue item's cost
 export async function redeemReward(userId: number, rewardId: number) {
-  try {
-    const userReward = await getOrCreateReward(userId) as any;
-    
-    if (rewardId === 0) {
-      // Redeem all points
-      const [updatedReward] = await db.update(Rewards)
-        .set({ 
-          points: 0,
-          updatedAt: new Date(),
-        })
-        .where(eq(Rewards.userId, userId))
-        .returning()
-        .execute();
-
-      // Create a transaction for this redemption
-      await createTransaction(userId, 'redeemed', userReward.points, `Redeemed all points: ${userReward.points}`);
-
-      return updatedReward;
-    } else {
-      // Existing logic for redeeming specific rewards
-      const availableReward = await db.select().from(Rewards).where(eq(Rewards.id, rewardId)).execute();
-
-      if (!userReward || !availableReward[0] || userReward.points < availableReward[0].points) {
-        throw new Error("Insufficient points or invalid reward");
-      }
-
-      const [updatedReward] = await db.update(Rewards)
-        .set({ 
-          points: sql`${Rewards.points} - ${availableReward[0].points}`,
-          updatedAt: new Date(),
-        })
-        .where(eq(Rewards.userId, userId))
-        .returning()
-        .execute();
-
-      // Create a transaction for this redemption
-      await createTransaction(userId, 'redeemed', availableReward[0].points, `Redeemed: ${availableReward[0].name}`);
-
-      return updatedReward;
-    }
-  } catch (error) {
-    console.error("Error redeeming reward:", error);
-    throw error;
+  const balance = await getUserBalance(userId);
+  const item = REWARD_CATALOGUE.find((reward) => reward.id === rewardId);
+  const cost = rewardId === 0 ? balance : item?.cost ?? 0;
+  if (cost <= 0 || balance < cost) {
+    throw new Error("Insufficient points or invalid reward");
   }
+  await createTransaction(userId, 'redeemed', cost, item ? `Redeemed: ${item.name}` : `Redeemed all points: ${cost}`);
+  return updateRewardPoints(userId, -cost);
 }
 
 export async function getUserBalance(userId: number): Promise<number> {
-  const transactions = await getRewardTransactions(userId);
-  const balance = transactions.reduce((acc, transaction) => {
-    return transaction.type.startsWith('earned') ? acc + transaction.amount : acc - transaction.amount
-  }, 0);
-  return Math.max(balance, 0); // Ensure balance is never negative
+  try {
+    const [row] = await db
+      .select({
+        balance: sql<number>`coalesce(sum(case when ${Transactions.type} like 'earned%' then ${Transactions.amount} else -${Transactions.amount} end), 0)`.mapWith(Number),
+      })
+      .from(Transactions)
+      .where(eq(Transactions.userId, userId))
+      .execute();
+    return Math.max(row?.balance ?? 0, 0); // Ensure balance is never negative
+  } catch (error) {
+    console.error("Error fetching balance:", error);
+    return 0;
+  }
 }
 
 export async function saveRecyclingRecommendations(

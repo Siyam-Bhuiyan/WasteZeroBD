@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { Upload, CheckCircle, Loader, Navigation, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { analyzeWaste } from "@/utils/ai";
 import {
   createUser,
   getUserByEmail,
@@ -13,11 +13,7 @@ import {
 } from "@/utils/db/actions";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import {
-  OpenStreetMapProvider,
-  SearchResult,
-  RawResult,
-} from "leaflet-geosearch";
+import type { SearchResult, RawResult } from "leaflet-geosearch";
 
 // Dynamically import the Map component with no SSR
 const MapComponent = dynamic(() => import("@/components/Map"), {
@@ -29,8 +25,6 @@ const MapComponent = dynamic(() => import("@/components/Map"), {
   ),
 });
 
-const provider = new OpenStreetMapProvider();
-const geminiApiKey = "AIzaSyBQ-KCx7JC2ksgGCEIKosnfDNqzl6qgf2w";
 
 interface Report {
   id: number;
@@ -78,7 +72,9 @@ export default function ReportPage() {
     if (!newReport.location) return;
 
     try {
-      const results = await provider.search({ query: newReport.location });
+      // Loaded on demand: the library needs the browser's `window`.
+      const { OpenStreetMapProvider } = await import("leaflet-geosearch");
+      const results = await new OpenStreetMapProvider().search({ query: newReport.location });
       if (results.length > 0) {
         const { x, y, label } = results[0];
         setSearchResult(results[0]);
@@ -147,69 +143,17 @@ export default function ReportPage() {
   };
   const handleVerify = async () => {
     if (!file) return;
-
     setVerificationStatus("verifying");
-
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-      const base64Data = await readFileAsBase64(file);
-
-      const imageParts = [
-        {
-          inlineData: {
-            data: base64Data.split(",")[1],
-            mimeType: file.type,
-          },
-        },
-      ];
-
-      const prompt = `You are an expert in waste management and recycling. Analyze this image and provide:
-        1. The type of waste (e.g., plastic, paper, glass, metal, organic)
-        2. An estimate of the quantity or amount (in kg or liters)
-        3. Your confidence level in this assessment (as a percentage)
-  
-        Respond in JSON format like this:
-        {
-          "wasteType": "type of waste",
-          "quantity": "estimated quantity with unit",
-          "confidence": confidence level as a number between 0 and 1
-        }`;
-
-      const result = await model.generateContent([prompt, ...imageParts]);
-      const response = result.response;
-
-      if (response?.candidates?.[0]?.content?.parts?.[0]?.text) {
-        const jsonContent = response.candidates[0].content.parts[0].text
-          .replace(/```json\n|\n```/g, "")
-          .trim();
-
-        try {
-          const parsedResult = JSON.parse(jsonContent);
-
-          if (
-            parsedResult.wasteType &&
-            parsedResult.quantity &&
-            parsedResult.confidence !== undefined
-          ) {
-            setVerificationResult(parsedResult);
-            setVerificationStatus("success");
-            setNewReport((prev) => ({
-              ...prev,
-              type: parsedResult.wasteType,
-              amount: parsedResult.quantity,
-            }));
-          } else {
-            setVerificationStatus("failure");
-          }
-        } catch (parseError) {
-          console.error("Failed to parse JSON response:", parseError);
-          setVerificationStatus("failure");
-        }
-      } else {
+      const result = await analyzeWaste("identify", await readFileAsBase64(file));
+      if (!result.wasteType || !result.quantity || result.confidence === undefined) {
         setVerificationStatus("failure");
+        return;
       }
+      const quantity = String(result.quantity);
+      setVerificationResult({ ...result, quantity });
+      setVerificationStatus("success");
+      setNewReport((prev) => ({ ...prev, type: result.wasteType, amount: quantity }));
     } catch (error) {
       console.error("Error verifying waste:", error);
       setVerificationStatus("failure");
@@ -286,7 +230,9 @@ export default function ReportPage() {
         }));
         setReports(formattedReports);
       } else {
-        router.push("/login");
+        // There is no separate login page: sign-in is the Login button in the header.
+        toast.error("Please log in to report waste.");
+        router.push("/user");
       }
     };
     checkUser();

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Script from "next/script";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { uploadImage } from "@/utils/uploadImage";
 import { toast } from "react-hot-toast";
 
 const SellWaste = () => {
@@ -16,17 +17,8 @@ const SellWaste = () => {
 
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
   const [status, setStatus] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [listingId, setListingId] = useState<number | null>(null);
-
-  // Fetch userId from localStorage on initial render
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedUserId = localStorage.getItem("userId");
-      setUserId(storedUserId);
-    }
-  }, []);
-
+  const [saving, setSaving] = useState(false);
+  const router = useRouter();
   // Handle form input changes
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -43,15 +35,13 @@ const SellWaste = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
-          userId,
+          userId: localStorage.getItem("userId"),
         }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        setListingId(data.listing.id); // Save the generated listing ID
-        toast.success("Listing created successfully! Now upload images.");
         return data.listing.id;
       } else {
         setStatus(`Error: ${data.message}`);
@@ -64,63 +54,16 @@ const SellWaste = () => {
     }
   };
 
-  // Open the Cloudinary widget for image upload
-  const openCloudinaryWidget = async (listingId: number) => {
+  // Upload the chosen photo (one per listing)
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
     try {
-      const response = await fetch("/user/api/generateSalesSig", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          folder: "residential_waste_management",
-          userId,
-          uploadPreset: "okayish",
-          listingId, // Include the listing ID
-        }),
-      });
-
-      const { signature, timestamp } = await response.json();
-
-      if (!(window as any).cloudinary) {
-        alert("Cloudinary widget is not available");
-        return;
-      }
-
-      const widget = (window as any).cloudinary.createUploadWidget(
-        {
-          cloudName: "dugx8scku",
-          uploadPreset: "okayish", // Your signed preset
-          uploadSignature: signature, // Generated from backend
-          uploadSignatureTimestamp: timestamp, // Same timestamp from backend
-          folder: "residential_waste_management",
-          apiKey: "858892213842935",
-          context: { custom: `listingId=${listingId}` }, // Include your custom metadata
-          resourceType: "image",
-        },
-        async (error: any, result: any) => {
-          if (!error && result.event === "success") {
-            console.log("Upload successful:", result.info);
-
-            // Save image data in your backend
-            await fetch("/user/api/fetchSalesPic", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                listingId,
-                imageUrl: result.info.secure_url, // Pass the uploaded image URL
-              }),
-            });
-
-            setUploadedFiles((prev) => [...prev, result.info.secure_url]);
-            toast.success("Image uploaded and saved successfully!");
-          } else if (error) {
-            console.error("Upload failed:", error);
-          }
-        }
-      );
-
-      widget.open();
-    } catch (error) {
-      console.error("Error opening Cloudinary widget:", error);
+      setUploadedFiles([await uploadImage(file, localStorage.getItem("userId") || 0)]);
+      toast.success("Image uploaded.");
+    } catch (error: any) {
+      toast.error(error.message);
     }
   };
 
@@ -133,11 +76,26 @@ const SellWaste = () => {
       return;
     }
 
-    const newListingId = await createListing();
-
-    if (newListingId) {
-      openCloudinaryWidget(newListingId);
+    if (!localStorage.getItem("userId")) {
+      setStatus("Error: Please log in to sell waste.");
+      return;
     }
+
+    setSaving(true);
+    const listingId = await createListing();
+    if (!listingId) {
+      setSaving(false);
+      return;
+    }
+    if (uploadedFiles[0]) {
+      await fetch("/user/api/fetchSalesPic", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listingId, imageUrl: uploadedFiles[0] }),
+      });
+    }
+    toast.success("Listing created successfully!");
+    router.push("/user/market/buy");
   };
 
   // Remove an uploaded image
@@ -147,9 +105,6 @@ const SellWaste = () => {
 
   return (
     <>
-      {/* Include the Cloudinary widget script */}
-      <Script src="https://widget.cloudinary.com/v2.0/global/all.js" strategy="beforeInteractive" />
-
       <form
         onSubmit={handleSubmit}
         className="space-y-4 max-w-lg mx-auto p-6 bg-white shadow-md rounded-lg"
@@ -235,20 +190,10 @@ const SellWaste = () => {
         {/* Upload Waste Image */}
         <div>
           <label className="block text-gray-700 font-medium">Upload Waste Image</label>
-          <button
-            type="button"
-            onClick={() => {
-              if (listingId !== null) {
-                openCloudinaryWidget(listingId);
-              } else {
-                toast.error("Please create a listing before uploading images.");
-              }
-            }}
-            className="w-full mt-1 bg-blue-600 text-white font-medium py-2 rounded-md hover:bg-blue-700"
-          >
+          <label className="block w-full mt-1 bg-blue-600 text-white text-center font-medium py-2 rounded-md hover:bg-blue-700 cursor-pointer">
             Upload File
-          </button>
-
+            <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
+          </label>
           <div className="mt-4 grid grid-cols-2 gap-4">
             {uploadedFiles.map((file, index) => (
               <div key={index} className="relative">
@@ -272,9 +217,10 @@ const SellWaste = () => {
         {/* Submit Button */}
         <button
           type="submit"
+          disabled={saving}
           className="w-full bg-green-600 text-white font-medium py-2 rounded-md hover:bg-green-700"
         >
-          Create Listing and Upload Images
+          {saving ? "Creating..." : "Create Listing"}
         </button>
 
         {/* Status Message */}

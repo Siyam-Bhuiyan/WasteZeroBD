@@ -10,7 +10,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    const report = await createReport({ userId, wasteType, amount, imageUrl });
+    const report = await createReport(userId, location, wasteType, amount, imageUrl);
+    if (!report) {
+      return NextResponse.json({ error: "Could not create the report" }, { status: 500 });
+    }
 
     return NextResponse.json({ success: true, report });
   } catch (error) {

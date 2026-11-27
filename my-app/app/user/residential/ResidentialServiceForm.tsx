@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Script from 'next/script';
-
+import { uploadImage } from '@/utils/uploadImage';
 export default function ResidentialServiceForm() {
   const [location, setLocation] = useState('');
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([]);
@@ -16,56 +15,26 @@ export default function ResidentialServiceForm() {
     }
   }, []);
 
-  const openCloudinaryWidget = async () => {
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
     try {
-      const response = await fetch("/user/api/generateSignature", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          folder: "residential_waste_management",
-          userId,
-          uploadPreset: "okayish",
-        }),
-      });
-
-      const { signature, timestamp } = await response.json();
-
-      if (!(window as any).cloudinary) {
-        alert("Cloudinary widget is not available");
-        return;
-      }
-
-      const widget = (window as any).cloudinary.createUploadWidget(
-        {
-          cloudName: "dugx8scku",
-          uploadPreset: "okayish",
-          uploadSignature: signature,
-          uploadSignatureTimestamp: timestamp,
-          folder: "residential_waste_management", // Override folder
-          apiKey: "858892213842935",
-          context: { custom: `userId=${userId}` },
-          resourceType: "image",
-        },
-        (error: any, result: any) => {
-          if (!error && result.event === "success") {
-            console.log("Upload successful:", result.info);
-            setUploadedFiles((prev) => [...prev, result.info.secure_url]);
-          } else if (error) {
-            console.error("Upload failed:", error);
-          }
-        }
-      );
-
-      widget.open();
-    } catch (error) {
-      console.error("Error opening Cloudinary widget:", error);
+      const url = await uploadImage(file, localStorage.getItem('userId') || 0);
+      setUploadedFiles((prev) => [...prev, url]);
+      setStatus(null);
+    } catch (error: any) {
+      setStatus(`Error: ${error.message}`);
     }
   };
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!userId && !localStorage.getItem('userId')) {
+      setStatus('Error: Please log in to request a service.');
+      return;
+    }
     if (!location || uploadedFiles.length === 0) {
       setStatus('Please fill in all fields and upload an image.');
       return;
@@ -80,7 +49,7 @@ export default function ResidentialServiceForm() {
         body: JSON.stringify({
           location,
           fileUrls: uploadedFiles,
-          userId, // Include the authenticated user ID
+          userId: localStorage.getItem('userId'), // Include the authenticated user ID
         }),
       });
 
@@ -102,8 +71,6 @@ export default function ResidentialServiceForm() {
 
   return (
     <>
-      <Script src="https://widget.cloudinary.com/v2.0/global/all.js" strategy="beforeInteractive" />
-
       <form onSubmit={handleSubmit} className="space-y-4">
         <h2 className="text-2xl font-semibold text-green-600">Request a Residential Service</h2>
 
@@ -120,14 +87,10 @@ export default function ResidentialServiceForm() {
 
         <div>
           <label className="block text-gray-700 font-medium">Waste Image</label>
-          <button
-            type="button"
-            className="w-full mt-1 bg-blue-600 text-white font-medium py-2 rounded-md hover:bg-blue-700"
-            onClick={openCloudinaryWidget}
-          >
+          <label className="block w-full mt-1 bg-blue-600 text-white text-center font-medium py-2 rounded-md hover:bg-blue-700 cursor-pointer">
             Upload File
-          </button>
-
+            <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
+          </label>
           <div className="mt-4 grid grid-cols-2 gap-4">
             {uploadedFiles.map((file, index) => (
               <div key={index} className="relative">

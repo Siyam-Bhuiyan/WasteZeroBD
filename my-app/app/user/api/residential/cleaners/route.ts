@@ -1,19 +1,14 @@
-import { NextApiRequest, NextApiResponse } from 'next';
+import { NextResponse } from 'next/server';
 import { getAvailableCleaners } from '@/utils/db/actions';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method === 'GET') {
-    try {
-      const { location } = req.query;
+export async function GET(request: Request) {
+  try {
+    const location = new URL(request.url).searchParams.get('location') ?? '';
 
-      const cleaners = await getAvailableCleaners(location as string);
-      res.status(200).json(cleaners);
-    } catch (error) {
-      console.error('Error fetching cleaners:', error);
-      res.status(500).json({ error: 'Internal Server Error' });
-    }
-  } else {
-    res.setHeader('Allow', ['GET']);
-    res.status(405).end(`Method ${req.method} Not Allowed`);
+    const cleaners = await getAvailableCleaners(location);
+    return NextResponse.json(cleaners);
+  } catch (error) {
+    console.error('Error fetching cleaners:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

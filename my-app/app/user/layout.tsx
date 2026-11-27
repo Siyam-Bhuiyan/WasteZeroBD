@@ -4,7 +4,6 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Header from "@/components/header";
 import Sidebar from "@/components/Sidebar";
-import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
@@ -25,12 +24,6 @@ export default function UserLayout({
 
   return (
     <html lang="en">
-      <head>
-        <Script
-          src="https://upload-widget.cloudinary.com/global/all.js"
-          strategy="beforeInteractive"
-        />
-      </head>
       <body className="flex min-h-screen bg-[#ecfdf5]">
         {/* Sidebar */}
         {shouldShowSidebar && (
