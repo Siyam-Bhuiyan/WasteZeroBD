@@ -59,8 +59,8 @@ export default function MapComponent({
 }: MapComponentProps) {
   return (
     <MapContainer
-      center={[0, 0]}
-      zoom={2}
+      center={[23.8103, 90.4125]}
+      zoom={12}
       className="h-full w-full"
       ref={mapRef}
     >

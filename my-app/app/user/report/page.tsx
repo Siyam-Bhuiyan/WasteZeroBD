@@ -1,9 +1,21 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { Upload, CheckCircle, Loader, Navigation, MapPin } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Camera,
+  Check,
+  CheckCircle2,
+  Loader2,
+  MapPin,
+  Navigation,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/app/PageHeader";
+import { Dropzone } from "@/components/app/Dropzone";
 import { analyzeWaste } from "@/utils/ai";
 import {
   createUser,
@@ -13,18 +25,22 @@ import {
 } from "@/utils/db/actions";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
-import type { SearchResult, RawResult } from "leaflet-geosearch";
+import type { Map as LeafletMap } from "leaflet";
+
+// The parts of a leaflet-geosearch result that the map uses
+type SearchResult = { x: number; y: number; label: string };
+import { cn } from "@/lib/utils";
+import { wasteTone } from "@/lib/waste";
 
 // Dynamically import the Map component with no SSR
 const MapComponent = dynamic(() => import("@/components/Map"), {
   ssr: false,
   loading: () => (
-    <div className="h-full w-full flex items-center justify-center bg-gray-100">
-      <Loader className="animate-spin h-8 w-8 text-gray-400" />
+    <div className="grid h-full w-full place-items-center bg-ink-50">
+      <Loader2 className="h-7 w-7 animate-spin text-ink-300" />
     </div>
   ),
 });
-
 
 interface Report {
   id: number;
@@ -32,6 +48,40 @@ interface Report {
   wasteType: string;
   amount: string;
   createdAt: string;
+}
+
+function Step({
+  n,
+  title,
+  description,
+  done,
+  children,
+}: {
+  n: number;
+  title: string;
+  description: string;
+  done: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="surface p-6 sm:p-7">
+      <div className="mb-5 flex items-start gap-4">
+        <span
+          className={cn(
+            "grid h-10 w-10 shrink-0 place-items-center rounded-2xl font-display text-base font-bold transition duration-300",
+            done ? "bg-lime-600 text-white" : "bg-lime-600 text-white"
+          )}
+        >
+          {done ? <Check className="h-5 w-5" /> : n}
+        </span>
+        <div>
+          <h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
+          <p className="text-sm text-ink-500">{description}</p>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
 }
 
 export default function ReportPage() {
@@ -42,10 +92,10 @@ export default function ReportPage() {
   } | null>(null);
   const router = useRouter();
   const [reports, setReports] = useState<Report[]>([]);
+  const [reportsLoaded, setReportsLoaded] = useState(false);
   const [position, setPosition] = useState<[number, number] | null>(null);
-  const [searchResult, setSearchResult] =
-    useState<SearchResult<RawResult> | null>(null);
-  const mapRef = useRef(null);
+  const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
 
   const [newReport, setNewReport] = useState({
     location: "",
@@ -67,10 +117,12 @@ export default function ReportPage() {
   const [verificationResult, setVerificationResult] =
     useState<VerificationResult | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   const handleLocationSearch = async () => {
     if (!newReport.location) return;
 
+    setSearching(true);
     try {
       // Loaded on demand: the library needs the browser's `window`.
       const { OpenStreetMapProvider } = await import("leaflet-geosearch");
@@ -80,10 +132,14 @@ export default function ReportPage() {
         setSearchResult(results[0]);
         setPosition([y, x]);
         setNewReport((prev) => ({ ...prev, location: label }));
+      } else {
+        toast.error("No place found with that name.");
       }
     } catch (error) {
       console.error("Error searching location:", error);
       toast.error("Failed to find location. Please try again.");
+    } finally {
+      setSearching(false);
     }
   };
 
@@ -125,12 +181,22 @@ export default function ReportPage() {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
       setFile(selectedFile);
+      setVerificationStatus("idle");
+      setVerificationResult(null);
       const reader = new FileReader();
       reader.onload = (e) => {
         setPreview(e.target?.result as string);
       };
       reader.readAsDataURL(selectedFile);
     }
+  };
+
+  const clearPhoto = () => {
+    setFile(null);
+    setPreview(null);
+    setVerificationStatus("idle");
+    setVerificationResult(null);
+    setNewReport((prev) => ({ ...prev, type: "", amount: "" }));
   };
 
   const readFileAsBase64 = (file: File): Promise<string> => {
@@ -229,6 +295,7 @@ export default function ReportPage() {
           createdAt: new Date(report.createdAt).toISOString().split("T")[0],
         }));
         setReports(formattedReports);
+        setReportsLoaded(true);
       } else {
         // There is no separate login page: sign-in is the Login button in the header.
         toast.error("Please log in to report waste.");
@@ -238,105 +305,89 @@ export default function ReportPage() {
     checkUser();
   }, [router]);
 
+  const verified = verificationStatus === "success";
+
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-semibold mb-6 text-gray-800">
-        Report waste
-      </h1>
+    <div>
+      <PageHeader
+        eyebrow="Earn 10 points"
+        icon={Camera}
+        title="Report waste"
+        description="Snap a photo, let AI identify it, pin the spot and submit. Collectors nearby will pick it up."
+      />
 
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-8 rounded-2xl shadow-lg mb-12"
-      >
-        <div className="mb-8">
-          <label
-            htmlFor="waste-image"
-            className="block text-lg font-medium text-gray-700 mb-2"
-          >
-            Upload Waste Image
-          </label>
-          <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-xl hover:border-green-500 transition-colors duration-300">
-            <div className="space-y-1 text-center">
-              <Upload className="mx-auto h-12 w-12 text-gray-400" />
-              <div className="flex text-sm text-gray-600">
-                <label
-                  htmlFor="waste-image"
-                  className="relative cursor-pointer bg-white rounded-md font-medium text-green-600 hover:text-green-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-green-500"
-                >
-                  <span>Upload a file</span>
-                  <input
-                    id="waste-image"
-                    name="waste-image"
-                    type="file"
-                    className="sr-only"
-                    onChange={handleFileChange}
-                    accept="image/*"
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Step n={1} title="Add a photo" description="A clear, close photo helps the AI identify the waste." done={verified}>
+            <Dropzone id="waste-image" onChange={handleFileChange} preview={preview} onClear={clearPhoto} />
+
+            <Button
+              type="button"
+              onClick={handleVerify}
+              variant="brand"
+              size="lg"
+              className="mt-4 w-full"
+              disabled={!file || verificationStatus === "verifying"}
+            >
+              {verificationStatus === "verifying" ? (
+                <>
+                  <Loader2 className="animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                <>
+                  <Sparkles />
+                  Verify Waste
+                </>
+              )}
+            </Button>
+
+            {verified && verificationResult && (
+              <div className="mt-4 rounded-2xl bg-lime-50 p-4 ring-1 ring-lime-100 animate-in fade-in-0 slide-in-from-bottom-1">
+                <div className="flex items-center gap-2 text-ink-700">
+                  <CheckCircle2 className="h-5 w-5 text-ink-700" />
+                  <h3 className="font-sans text-sm font-bold">Verification Successful</h3>
+                </div>
+                <dl className="mt-3 grid grid-cols-3 gap-3">
+                  <div>
+                    <dt className="text-xs text-ink-700/60">Waste Type</dt>
+                    <dd className="text-sm font-semibold capitalize text-ink-700">{verificationResult.wasteType}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-ink-700/60">Quantity</dt>
+                    <dd className="text-sm font-semibold text-ink-700">{verificationResult.quantity}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-ink-700/60">Confidence</dt>
+                    <dd className="text-sm font-semibold text-ink-700">
+                      {(verificationResult.confidence * 100).toFixed(0)}%
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-lime-100">
+                  <div
+                    className="h-full rounded-full bg-lime-600 transition-all duration-700"
+                    style={{ width: `${Math.min(100, Math.max(0, verificationResult.confidence * 100))}%` }}
                   />
-                </label>
-                <p className="pl-1">or drag and drop</p>
-              </div>
-              <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
-            </div>
-          </div>
-        </div>
-
-        {preview && (
-          <div className="mt-4 mb-8">
-            <img
-              src={preview}
-              alt="Waste preview"
-              className="max-w-full h-auto rounded-xl shadow-md"
-            />
-          </div>
-        )}
-
-        <Button
-          type="button"
-          onClick={handleVerify}
-          className="w-full mb-8 bg-[#047857] hover:bg-[#036548] text-white py-3 text-lg rounded-xl transition-colors duration-300"
-          disabled={!file || verificationStatus === "verifying"}
-        >
-          {verificationStatus === "verifying" ? (
-            <>
-              <Loader className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" />
-              Verifying...
-            </>
-          ) : (
-            "Verify Waste"
-          )}
-        </Button>
-
-        {verificationStatus === "success" && verificationResult && (
-          <div className="bg-green-50 border-l-4 border-green-400 p-4 mb-8 rounded-r-xl">
-            <div className="flex items-center">
-              <CheckCircle className="h-6 w-6 text-green-400 mr-3" />
-              <div>
-                <h3 className="text-lg font-medium text-green-800">
-                  Verification Successful
-                </h3>
-                <div className="mt-2 text-sm text-green-700">
-                  <p>Waste Type: {verificationResult.wasteType}</p>
-                  <p>Quantity: {verificationResult.quantity}</p>
-                  <p>
-                    Confidence:{" "}
-                    {(verificationResult.confidence * 100).toFixed(2)}%
-                  </p>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        <div className="mb-8">
-          <div className="flex gap-4 mb-4">
-            <div className="flex-1">
-              <label
-                htmlFor="location"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Location
-              </label>
-              <div className="flex gap-2">
+            {verificationStatus === "failure" && (
+              <div className="mt-4 flex items-start gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-100">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                We couldn&apos;t identify waste in this photo. Try a clearer, closer one.
+              </div>
+            )}
+          </Step>
+
+          <Step n={2} title="Pin the location" description="Search an address, use your location, or click on the map." done={!!position}>
+            <label htmlFor="location" className="field-label">
+              Location
+            </label>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <MapPin className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
                 <input
                   type="text"
                   id="location"
@@ -348,142 +399,139 @@ export default function ReportPage() {
                       location: e.target.value,
                     }))
                   }
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
-                  placeholder="Enter location"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleLocationSearch();
+                    }
+                  }}
+                  className="field pl-11"
+                  placeholder="Area, road or landmark"
                 />
-                <Button
-                  type="button"
-                  onClick={handleLocationSearch}
-                  className="bg-[#047857] hover:bg-[#036548] text-white px-4 py-2 rounded-lg"
-                >
-                  Search
-                </Button>
-
-                <Button
-                  type="button"
-                  onClick={handleCurrentLocation}
-                  className="bg-[#047857] hover:bg-[#036548]"
-                >
-                  <Navigation className="h-5 w-5" />
-                </Button>
               </div>
+              <Button type="button" onClick={handleLocationSearch} variant="outline" className="h-12 px-5" disabled={searching}>
+                {searching ? <Loader2 className="animate-spin" /> : null}
+                Search
+              </Button>
+              <Button
+                type="button"
+                onClick={handleCurrentLocation}
+                variant="outline"
+                size="icon"
+                className="h-12 w-12 shrink-0"
+                title="Use my location"
+                aria-label="Use my location"
+              >
+                <Navigation />
+              </Button>
             </div>
-          </div>
 
-          {/* Add a wrapper div for the map */}
-          <div className="relative">
-            <div className="sticky top-20 h-96 rounded-xl overflow-hidden border border-gray-300">
+            <div className="relative mt-4 h-80 overflow-hidden rounded-3xl ring-1 ring-ink-900/10 sm:h-96">
               <MapComponent
                 position={position}
                 onLocationFound={handleLocationFound}
                 onMapClick={handleMapClick}
+                searchResult={searchResult}
                 mapRef={mapRef}
               />
+              {!position && (
+                <span className="chip pointer-events-none absolute bottom-3 left-1/2 z-[500] -translate-x-1/2 bg-white/95 text-ink shadow-soft">
+                  Click the map to drop a pin
+                </span>
+              )}
             </div>
-          </div>
-        </div>
+          </Step>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-          <div>
-            <label
-              htmlFor="type"
-              className="block text-sm font-medium text-gray-700 mb-1"
+          <Step n={3} title="Review and submit" description="Filled in from the AI check. You earn 10 points once it's saved." done={false}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="type" className="field-label">
+                  Waste Type
+                </label>
+                <input
+                  type="text"
+                  id="type"
+                  name="type"
+                  value={newReport.type}
+                  className="field bg-ink-50/70 capitalize"
+                  placeholder="Verified waste type"
+                  readOnly
+                />
+              </div>
+              <div>
+                <label htmlFor="amount" className="field-label">
+                  Estimated Amount
+                </label>
+                <input
+                  type="text"
+                  id="amount"
+                  name="amount"
+                  value={newReport.amount}
+                  className="field bg-ink-50/70"
+                  placeholder="Verified amount"
+                  readOnly
+                />
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              size="lg"
+              className="mt-5 w-full"
+              disabled={isSubmitting || !position || verificationStatus !== "success"}
             >
-              Waste Type
-            </label>
-            <input
-              type="text"
-              id="type"
-              name="type"
-              value={newReport.type}
-              className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-300 bg-gray-100"
-              placeholder="Verified waste type"
-              readOnly
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="amount"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Estimated Amount
-            </label>
-            <input
-              type="text"
-              id="amount"
-              name="amount"
-              value={newReport.amount}
-              className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 transition-all duration-300 bg-gray-100"
-              placeholder="Verified amount"
-              readOnly
-            />
-          </div>
-        </div>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  Submit Report <ArrowRight />
+                </>
+              )}
+            </Button>
+            {(!position || !verified) && (
+              <p className="mt-3 text-center text-xs text-ink-400">
+                {!verified ? "Verify a photo" : "Pick a location"} to enable submitting.
+              </p>
+            )}
+          </Step>
+        </form>
 
-        <Button
-          type="submit"
-          className="w-full bg-green-600 hover:bg-green-700 text-white py-3 text-lg rounded-xl transition-colors duration-300 flex items-center justify-center"
-          disabled={
-            isSubmitting || !position || verificationStatus !== "success"
-          }
-        >
-          {isSubmitting ? (
-            <>
-              <Loader className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" />
-              Submitting...
-            </>
-          ) : (
-            "Submit Report"
-          )}
-        </Button>
-      </form>
-
-      <h2 className="text-3xl font-semibold mb-6 text-gray-800">
-        Recent Reports
-      </h2>
-      <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-        <div className="max-h-96 overflow-y-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 sticky top-0">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Location
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Type
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Amount
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Date
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
+        <aside className="space-y-6">
+          <div className="surface p-6 xl:sticky xl:top-24">
+            <h2 className="font-display text-lg font-semibold tracking-tight">Recent Reports</h2>
+            <p className="text-sm text-ink-500">The latest spots from the community.</p>
+            <ul className="-mx-2 mt-4 max-h-[34rem] space-y-1 overflow-y-auto pr-1">
+              {!reportsLoaded &&
+                reports.length === 0 &&
+                [0, 1, 2, 3].map((i) => (
+                  <li key={i} className="space-y-2 px-2 py-3">
+                    <span className="skeleton block h-3.5 w-4/5" />
+                    <span className="skeleton block h-3 w-1/2" />
+                  </li>
+                ))}
+              {reportsLoaded && reports.length === 0 && (
+                <li className="px-2 py-8 text-center text-sm text-ink-400">No reports yet.</li>
+              )}
               {reports.map((report) => (
-                <tr
-                  key={report.id}
-                  className="hover:bg-gray-50 transition-colors duration-200"
-                >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <MapPin className="inline-block w-4 h-4 mr-2 text-green-500" />
-                    {report.location}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {report.wasteType}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {report.amount}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {report.createdAt}
-                  </td>
-                </tr>
+                <li key={report.id} className="rounded-2xl px-2 py-3 transition hover:bg-ink-50">
+                  <p className="flex items-start gap-2 text-sm font-semibold leading-snug">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-700" />
+                    <span className="line-clamp-2">{report.location}</span>
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 pl-6 text-xs text-ink-400">
+                    <span className={cn("chip capitalize", wasteTone(report.wasteType))}>{report.wasteType}</span>
+                    <span>{report.amount}</span>
+                    <span>·</span>
+                    <span>{report.createdAt}</span>
+                  </div>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </ul>
+          </div>
+        </aside>
       </div>
     </div>
   );

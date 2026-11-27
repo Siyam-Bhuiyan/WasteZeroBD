@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Award, Check, Coins, Download, MapPin, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatCard } from "@/components/app/StatCard";
 import { jsPDF } from "jspdf";
 import { getUserCertificateStats } from "@/utils/db/actions";
+import { cn } from "@/lib/utils";
+
+const tiers = [
+  { name: "Bronze", rule: "Your first steps", medal: "from-lime-300 to-lime-500" },
+  { name: "Silver", rule: "100+ points · 50+ reports · 30+ pickups", medal: "from-lime-500 to-lime-600" },
+  { name: "Gold", rule: "200+ points · 100+ reports · 60+ pickups", medal: "from-lime-600 to-lime-700" },
+];
 
 export default function CertificatePage() {
   const [userStats, setUserStats] = useState({
@@ -80,48 +88,59 @@ export default function CertificatePage() {
     doc.save("WasteZero_Certificate.pdf");
   };
 
+  const tier = tiers.find((t) => t.name === certificateType) ?? tiers[0];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-8">
-      <div className="max-w-3xl mx-auto">
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-3xl font-bold text-green-700">
-              Certificate of Achievement
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-center">
-              <h2 className="text-2xl font-semibold">
-                Congratulations, {userStats.name || "User"}!
-              </h2>
-              <p className="text-lg text-gray-600">
-                You have earned the <span className="font-bold">{certificateType}</span>{" "}
-                certificate for your efforts in waste management.
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-4 text-center">
-              <div className="bg-green-100 p-4 rounded-lg">
-                <p className="text-lg font-bold text-green-600">Total Points</p>
-                <p className="text-2xl">{userStats.totalPoints}</p>
-              </div>
-              <div className="bg-blue-100 p-4 rounded-lg">
-                <p className="text-lg font-bold text-blue-600">Wastes Reported</p>
-                <p className="text-2xl">{userStats.reportedWastes}</p>
-              </div>
-              <div className="bg-yellow-100 p-4 rounded-lg">
-                <p className="text-lg font-bold text-yellow-600">Wastes Collected</p>
-                <p className="text-2xl">{userStats.collectedWastes}</p>
-              </div>
-            </div>
-            <Button
-              onClick={downloadCertificate}
-              className="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-medium py-3 rounded-lg"
-            >
-              Download Your Certificate
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <section className="surface relative overflow-hidden p-8 text-center sm:p-10">
+        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-lime-100/80 to-transparent" />
+        <div className="relative mx-auto grid h-28 w-28 place-items-center">
+          <span className="absolute inset-0 animate-spin-slow rounded-full border-2 border-dashed border-lime-600" />
+          <span className={cn("grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br text-white shadow-lift", tier.medal)}>
+            <Award className="h-10 w-10" />
+          </span>
+        </div>
+        <p className="relative mt-6 text-xs font-bold uppercase tracking-[0.18em] text-ink-700">Certificate of Achievement</p>
+        <h2 className="relative mt-2 font-display text-3xl font-semibold tracking-tight">
+          Congratulations, {userStats.name || "User"}!
+        </h2>
+        <p className="relative mx-auto mt-3 max-w-lg text-ink-500">
+          You have earned the <span className="font-bold text-ink">{certificateType}</span> certificate for your efforts in waste management.
+        </p>
+        <div className="relative mt-8 grid gap-4 text-left sm:grid-cols-3">
+          <StatCard label="Total Points" value={userStats.totalPoints} icon={Coins} tone="amber" />
+          <StatCard label="Wastes Reported" value={userStats.reportedWastes} icon={MapPin} tone="emerald" />
+          <StatCard label="Wastes Collected" value={userStats.collectedWastes} icon={Truck} tone="sky" />
+        </div>
+        <Button onClick={downloadCertificate} size="lg" className="relative mt-8">
+          <Download />
+          Download Your Certificate
+        </Button>
+      </section>
+
+      <aside className="surface p-6">
+        <h2 className="font-display text-lg font-semibold tracking-tight">Certificate levels</h2>
+        <p className="text-sm text-ink-500">Keep reporting and collecting to level up.</p>
+        <ul className="mt-5 space-y-3">
+          {tiers.map((t) => {
+            const mine = t.name === certificateType;
+            return (
+              <li
+                key={t.name}
+                className={cn("flex items-center gap-3 rounded-2xl p-3", mine ? "bg-lime-50 ring-1 ring-lime-200" : "bg-ink-50/60")}
+              >
+                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br text-white", t.medal)}>
+                  {mine ? <Check className="h-5 w-5" /> : <Award className="h-5 w-5" />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{t.name}</span>
+                  <span className="block text-xs text-ink-500">{t.rule}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
     </div>
   );
 }

@@ -1,14 +1,17 @@
 "use client";
-import "./x.css"
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import { AlertTriangle, Award, CreditCard, Hourglass, Loader2, PartyPopper, RotateCw, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import stripe from "@/assets/stripe.png"
 import sslcommerz from "@/assets/sslcommerz.png"
+
 const CertificateStatus: React.FC = () => {
   const [paymentStatus, setPaymentStatus] = useState(false);
   const [loading, setLoading] = useState(false);
   const [approved, setApproved] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const searchParams = useSearchParams();
@@ -42,6 +45,8 @@ const CertificateStatus: React.FC = () => {
         }
       } catch (error) {
         setError("Failed to fetch approval status. Please try again later.");
+      } finally {
+        setChecking(false);
       }
     };
 
@@ -73,84 +78,118 @@ const CertificateStatus: React.FC = () => {
 
   if (error) {
     return (
-      <div className="error-container">
-        <h1>Error</h1>
-        <p>{error}</p>
-        <button onClick={() => window.location.reload()} className="reload-button">
+      <section className="surface mx-auto max-w-xl p-10 text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-rose-50 text-rose-500">
+          <AlertTriangle className="h-7 w-7" />
+        </span>
+        <h2 className="mt-5 font-display text-2xl font-semibold">Error</h2>
+        <p className="mt-2 text-ink-500">{error}</p>
+        <Button onClick={() => window.location.reload()} variant="outline" className="mt-6">
+          <RotateCw />
           Reload
-        </button>
-      </div>
+        </Button>
+      </section>
     );
   }
 
+  if (checking) {
+    return (
+      <section className="surface mx-auto max-w-xl p-10 text-center" aria-label="Checking status">
+        <Loader2 className="mx-auto h-8 w-8 animate-spin text-ink-700" />
+        <p className="mt-4 text-sm text-ink-500">Checking your certificate status…</p>
+      </section>
+    );
+  }
+
+  const state = !approved ? "review" : paymentStatus ? "paid" : "pay";
+  const look = {
+    review: { icon: Hourglass, className: "bg-lime-600 text-white ring-ink-900/10" },
+    pay: { icon: CreditCard, className: "bg-lime-600 text-white ring-ink-900/10" },
+    paid: { icon: PartyPopper, className: "bg-lime-600 text-white ring-ink-900/10" },
+  }[state];
+  const Icon = look.icon;
+
   return (
-    <div className="certificate-status-container">
-      <h1>Certificate Status</h1>
-      {!approved ? (
-        <p>Your answers are under review. Please wait for admin approval.</p>
-      ) : paymentStatus ? (
-        <div>
-          <p>Payment completed successfully!</p>
-          <button onClick={handleGenerateCertificate} className="generate-button" style={generateButtonStyle}>
+    <section className="surface relative mx-auto max-w-2xl overflow-hidden p-8 text-center sm:p-12">
+      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-lime-50 to-transparent" />
+      <span className={`relative mx-auto grid h-20 w-20 place-items-center rounded-[1.75rem] ring-8 ${look.className}`}>
+        <Icon className="h-9 w-9" />
+      </span>
+      <h2 className="relative mt-6 font-display text-3xl font-semibold tracking-tight">Certificate Status</h2>
+      {state === "review" ? (
+        <>
+          <p className="relative mx-auto mt-3 max-w-md text-ink-500">
+            Your answers are under review. Please wait for admin approval.
+          </p>
+          <p className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-lime-50 px-4 py-2 text-xs font-semibold text-ink-700">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-lime-600" /> Waiting for review
+          </p>
+        </>
+      ) : state === "paid" ? (
+        <div className="relative">
+          <p className="mx-auto mt-3 max-w-md text-ink-500">Payment completed successfully!</p>
+          <Button onClick={handleGenerateCertificate} size="lg" variant="brand" className="mt-8">
+            <Award />
             Generate Certificate
-          </button>
+          </Button>
         </div>
       ) : (
-        <div>
-          <p>Please complete the payment to generate your certificate.</p>
-          <button
-            onClick={() => setShowPaymentModal(true)}
-            className="pay-button"
-            disabled={loading}
-            style={{
-              backgroundColor: loading ? "red" : "green",
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              padding: "10px 20px",
-              cursor: loading ? "not-allowed" : "pointer",
-              fontSize: "16px",
-            }}
-          >
+        <div className="relative">
+          <p className="mx-auto mt-3 max-w-md text-ink-500">
+            Approved! Please complete the payment to generate your certificate.
+          </p>
+          <p className="mt-6 font-display text-4xl font-semibold">Tk 500</p>
+          <Button onClick={() => setShowPaymentModal(true)} size="lg" className="mt-6" disabled={loading}>
+            {loading ? <Loader2 className="animate-spin" /> : <CreditCard />}
             {loading ? "Processing..." : "Pay Now"}
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Payment Modal */}
       {showPaymentModal && (
-        <div className="payment-modal">
-          <div className="modal-content">
-            <h2>Select Payment Method</h2>
-            <div className="payment-options">
-              <button onClick={() => pay("stripe")} className="payment-option">
-                <Image src={stripe} alt="Stripe" width={100} height={50} />
-                <p>Pay with Stripe</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 text-left">
+          <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm animate-in fade-in-0" onClick={() => setShowPaymentModal(false)} />
+          <div className="surface relative w-full max-w-md p-6 shadow-lift animate-in fade-in-0 zoom-in-95">
+            <div className="flex items-start justify-between">
+              <div>
+                <h2 className="font-display text-xl font-semibold">Select Payment Method</h2>
+                <p className="mt-1 text-sm text-ink-500">Demo checkout: no money is charged.</p>
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => setShowPaymentModal(false)} aria-label="Close" className="-mr-2 -mt-1">
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button
+                onClick={() => pay("stripe")}
+                className="group flex flex-col items-center gap-3 rounded-3xl bg-ink-50/70 p-5 ring-1 ring-ink-900/[0.06] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-lift hover:ring-lime-500"
+              >
+                <Image src={stripe} alt="Stripe" width={100} height={100} className="h-10 w-24 object-cover" />
+                <p className="text-sm font-semibold">Pay with Stripe</p>
               </button>
-              <button onClick={() => pay("sslcommerz")} className="payment-option">
-                <Image src={sslcommerz} alt="SSLCommerz" width={100} height={50} />
-                <p>Pay with SSLCommerz</p>
+              <button
+                onClick={() => pay("sslcommerz")}
+                className="group flex flex-col items-center gap-3 rounded-3xl bg-ink-50/70 p-5 ring-1 ring-ink-900/[0.06] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-lift hover:ring-lime-500"
+              >
+                <Image src={sslcommerz} alt="SSLCommerz" width={100} height={50} className="h-10 w-auto object-contain" />
+                <p className="text-sm font-semibold">Pay with SSLCommerz</p>
               </button>
             </div>
-            <button onClick={() => setShowPaymentModal(false)} className="close-button">
+            <Button onClick={() => setShowPaymentModal(false)} variant="ghost" className="mt-4 w-full">
               Close
-            </button>
+            </Button>
           </div>
         </div>
       )}
-
-    </div>
+    </section>
   );
 };
 
-const generateButtonStyle = {
-  backgroundColor: "#4caf50",
-  color: "white",
-  border: "none",
-  borderRadius: "4px",
-  padding: "10px 20px",
-  cursor: "pointer",
-  fontSize: "16px",
-};
-
-export default CertificateStatus;
+export default function CertificateStatusPage() {
+  return (
+    <Suspense>
+      <CertificateStatus />
+    </Suspense>
+  );
+}

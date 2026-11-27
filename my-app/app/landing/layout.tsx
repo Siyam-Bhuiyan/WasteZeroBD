@@ -1,54 +1,35 @@
-"use client";
+import type { Metadata } from "next";
+import { Instrument_Serif } from "next/font/google";
+import "../globals.css";
+import { fontVariables } from "@/lib/fonts";
 
-import { usePathname } from "next/navigation";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import Header from "@/components/header";
-import Navbar from "@/components/Navbar";
-import { Toaster } from "react-hot-toast";
-import { useState } from "react";
+// Italic serif used for accent words in the landing headlines
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
 
-const inter = Inter({ subsets: ["latin"] });
+export const metadata: Metadata = {
+  title: "WasteZero Bangladesh · Report, collect and recycle waste",
+  description:
+    "Snap a photo of waste, let AI identify it, and earn points when it is collected. WasteZero connects citizens, collectors and recyclers across Bangladesh.",
+  icons: { icon: "/icon.svg" },
+};
 
-export default function RootLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    const hiddenRoutes = ["/landing"];
-    const pathname = usePathname();
-    const [navOpen, setNavOpen] = useState(true);
-    const shouldShowHeaderAndNavbar = !hiddenRoutes.includes(pathname);
+// Scroll animations only hide content when JavaScript runs. If the page script
+// never starts, the class is removed again so nothing stays hidden.
+const enableAnimations = `document.documentElement.classList.add("js");setTimeout(function(){if(!window.__wzReveal)document.documentElement.classList.remove("js")},4000);`;
 
-    return (
-        <html lang="en">
-            <body className={`${inter.className} m-0 p-0`}>
-            {shouldShowHeaderAndNavbar ? (
-                <div className="min-h-screen bg-gray-50 flex flex-col z-50">
-                    {/* Header */}
-                    <Header
-                        onMenuClick={() => setNavOpen((open) => !open)}
-                        totalEarnings={0}
-                    />
-
-                    {/* Navbar */}
-                    <Navbar open={navOpen} />
-
-                    <div className="flex flex-1">
-                        <main className="flex-1 m-0 p-0 transition-all duration-300">
-                            {children}
-                        </main>
-                    </div>
-                </div>
-            ) : (
-                <div className="flex flex-1">
-                    <main className="flex-1 m-0 p-0 transition-all duration-300">
-                        {children}
-                    </main>
-                </div>
-            )}
-            <Toaster />
-        </body>
+export default function LandingLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${fontVariables} ${serif.variable} scroll-smooth`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: enableAnimations }} />
+      </head>
+      <body className="overflow-x-hidden">{children}</body>
     </html>
   );
 }

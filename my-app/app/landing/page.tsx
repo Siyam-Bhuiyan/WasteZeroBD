@@ -1,26 +1,27 @@
-import { CallToAction } from "./sections/CallToAction";
-import { Footer } from "./sections/Footer";
-import { Header } from "./sections/Header";
+import { Nav } from "./sections/Nav";
 import { Hero } from "./sections/Hero";
-import { LogoTicker } from "./sections/LogoTicker";
-import { Pricing } from "./sections/Pricing";
-import { ProductShowcase } from "./sections/ProductShowcase";
+import { Marquee } from "./sections/Marquee";
+import { HowItWorks } from "./sections/HowItWorks";
+import { Features } from "./sections/Features";
+import { Impact } from "./sections/Impact";
 import { Testimonials } from "./sections/Testimonials";
-import Sponsor from "@/app/landing/sections/Sponsor" // Ensure this path is correct
+import { Footer } from "./sections/Footer";
+import { RevealObserver } from "./sections/Reveal";
 
-export default function Home() {
+export default function LandingPage() {
   return (
-    <div>
-      <Header />
-      <Hero />
-      <LogoTicker />
-      <ProductShowcase />
-      <Pricing />
-      <Sponsor />
-      <Testimonials />
-      <CallToAction />
+    <>
+      <Nav />
+      <main id="top">
+        <Hero />
+        <Marquee />
+        <HowItWorks />
+        <Features />
+        <Impact />
+        <Testimonials />
+      </main>
       <Footer />
-         
-    </div>
+      <RevealObserver />
+    </>
   );
 }

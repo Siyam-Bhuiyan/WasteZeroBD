@@ -1,104 +1,223 @@
+"use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  MapPin,
-  Trash,
-  Coins,
-  Medal,
+  ArrowRight,
+  BadgeCheck,
+  Camera,
+  Gift,
+  House,
+  Info,
+  LayoutGrid,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
-  Recycle,
-  ShoppingBag, // Icon for Waste Marketplace
-  Home,
-  Trophy, // Icon for Certificate
-} from "lucide-react"; // Updated Icons
+  Sparkles,
+  Sprout,
+  Store,
+  Trophy,
+  Truck,
+  X,
+} from "lucide-react";
+import { LogoMark, Wordmark } from "@/components/app/Logo";
+import { cn } from "@/lib/utils";
 
-const sidebarItems = [
-  { href: "/", icon: Home, label: "Homepage" },
-  { href: "/user/report", icon: MapPin, label: "Report Waste" },
-  { href: "/user/collect", icon: Trash, label: "Collect Waste" },
-  { href: "/user/rewards", icon: Coins, label: "Rewards" },
-  { href: "/user/leaderboard", icon: Medal, label: "Leaderboard" },
+type Item = { href: string; icon: React.ElementType; label: string; match?: string[] };
 
+const groups: { label: string; items: Item[] }[] = [
+  { label: "Overview", items: [{ href: "/user", icon: LayoutGrid, label: "Home" }] },
   {
-    href: "/user/recycling-recommendations",
-    icon: Recycle,
-    label: "Recycle Recommendations",
+    label: "Take action",
+    items: [
+      { href: "/user/report", icon: Camera, label: "Report waste" },
+      { href: "/user/collect", icon: Truck, label: "Collect waste" },
+      { href: "/user/residential", icon: House, label: "Residential pickup" },
+    ],
   },
   {
-    href: "/user/certificate/questions",
-    icon: Trophy, // New Icon for Certificate
-    label: "Certificate",
+    label: "Earn",
+    items: [
+      { href: "/user/rewards", icon: Gift, label: "Rewards" },
+      { href: "/user/leaderboard", icon: Trophy, label: "Leaderboard" },
+      {
+        href: "/user/certificate/questions",
+        icon: BadgeCheck,
+        label: "Certificate",
+        match: ["/user/certificate", "/user/Badge"],
+      },
+    ],
   },
   {
-    href: "/user/residential",
-    icon: Home, // New Icon for Waste Marketplace
-    label: "Residential Service",
-  },
-  {
-    href: "/user/market",
-    icon: ShoppingBag, // New Icon for Waste Marketplace
-    label: "Waste Marketplace",
+    label: "Explore",
+    items: [
+      { href: "/user/market", icon: Store, label: "Marketplace" },
+      { href: "/user/recycling-recommendations", icon: Sparkles, label: "Recycling AI" },
+    ],
   },
 ];
 
-interface SidebarProps {
-  isSidebarOpen: boolean;
-  toggleSidebar: () => void;
+const account: Item[] = [
+  { href: "/user/profile", icon: Settings, label: "Settings" },
+  { href: "/landing", icon: Info, label: "About WasteZero" },
+];
+
+function isActive(pathname: string, item: Item) {
+  if (item.href === "/user") return pathname === "/user";
+  return (item.match ?? [item.href]).some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 
-export default function Sidebar({
-  isSidebarOpen,
-  toggleSidebar,
-}: SidebarProps) {
-  const pathname = usePathname();
-
+function NavLink({ item, pathname, collapsed }: { item: Item; pathname: string; collapsed: boolean }) {
+  const active = isActive(pathname, item);
+  const Icon = item.icon;
   return (
-    <div
-      className={`h-screen bg-black text-white shadow-lg transition-all duration-300 ease-in-out ${
-        isSidebarOpen ? "w-72" : "w-24"
-      } fixed inset-y-0 left-0 z-30`}
+    <Link
+      href={item.href}
+      title={collapsed ? item.label : undefined}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group relative flex items-center gap-3 rounded-2xl py-2.5 text-[14px] font-medium transition duration-200",
+        collapsed ? "justify-center px-0" : "px-3",
+        active ? "bg-lime-600 text-white shadow-sm" : "text-ink-600 hover:bg-lime-100/70 hover:text-ink"
+      )}
     >
-      {/* Sidebar Header */}
-      <div className="flex items-center justify-between px-6 py-6 bg-gray-800 font-bold text-xl">
-        <span className={isSidebarOpen ? "block" : "hidden"}>
-          WasteZeroBangladesh
-        </span>
-        <span className={isSidebarOpen ? "hidden" : "block"}>WZB</span>
-        <button onClick={toggleSidebar} className="text-white">
-          <span>{isSidebarOpen ? "←" : "→"}</span>
-        </button>
+      <Icon
+        className={cn(
+          "h-[18px] w-[18px] shrink-0 transition",
+          active ? "text-white" : "text-lime-600"
+        )}
+      />
+      {!collapsed && <span className="truncate">{item.label}</span>}
+    </Link>
+  );
+}
+
+function Panel({
+  collapsed,
+  onToggle,
+  onClose,
+}: {
+  collapsed: boolean;
+  onToggle?: () => void;
+  onClose?: () => void;
+}) {
+  const pathname = usePathname();
+  return (
+    <>
+      {/* soft glow */}
+      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-lime-300/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-lime-300/10 blur-3xl" />
+
+      <div className={cn("relative flex h-[72px] shrink-0 items-center", collapsed ? "justify-center" : "justify-between pl-5 pr-3")}>
+        <Link href="/user" className="flex items-center gap-3" title="WasteZero home">
+          <LogoMark />
+          {!collapsed && <Wordmark />}
+        </Link>
+        {!collapsed && onToggle && (
+          <button
+            type="button"
+            onClick={onToggle}
+            title="Collapse sidebar"
+            className="grid h-9 w-9 place-items-center rounded-xl text-lime-700 transition hover:bg-lime-100"
+          >
+            <PanelLeftClose className="h-[18px] w-[18px]" />
+          </button>
+        )}
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="grid h-9 w-9 place-items-center rounded-xl text-lime-700 transition hover:bg-lime-100"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
-      {/* Sidebar Items */}
-      <nav className="mt-6 flex flex-col space-y-3">
-        {sidebarItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`flex items-center px-6 py-3 rounded-md font-medium transition-all duration-300 ${
-              pathname === item.href
-                ? "bg-gray-700 text-white"
-                : "text-gray-300 hover:bg-gray-700 hover:text-white"
-            }`}
-          >
-            <item.icon className="h-6 w-6" />
-            {isSidebarOpen && <span className="ml-4">{item.label}</span>}
-          </Link>
+      {collapsed && onToggle && (
+        <button
+          type="button"
+          onClick={onToggle}
+          title="Expand sidebar"
+          className="relative mx-auto mb-2 grid h-9 w-9 place-items-center rounded-xl text-lime-700 transition hover:bg-lime-100"
+        >
+          <PanelLeftOpen className="h-[18px] w-[18px]" />
+        </button>
+      )}
+
+      <nav className={cn("relative flex-1 overflow-y-auto pb-4 scrollbar-none", collapsed ? "px-3" : "px-4")}>
+        {groups.map((group, i) => (
+          <div key={group.label} className="mt-3 first:mt-0">
+            {collapsed ? (
+              i > 0 && <div className="mx-auto my-3 h-px w-6 bg-ink-900/10" />
+            ) : (
+              <p className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-ink-400">{group.label}</p>
+            )}
+            <div className="space-y-0.5">
+              {group.items.map((item) => (
+                <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+              ))}
+            </div>
+          </div>
         ))}
 
-        {/* Sidebar Footer */}
-        <Link
-          href="/user/profile"
-          className={`flex items-center px-6 py-3 mt-3 rounded-md font-medium transition-all ${
-            pathname === "/user/profile"
-              ? "bg-gray-700 text-white"
-              : "text-gray-300 hover:bg-gray-700 hover:text-white"
-          }`}
-        >
-          <Settings className="h-6 w-6" />
-          {isSidebarOpen && <span className="ml-4">Settings</span>}
-        </Link>
+        {!collapsed && (
+          <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-lime-100 to-lime-200 p-4 text-ink">
+            <Sprout className="absolute -right-3 -top-2 h-20 w-20 rotate-12 text-ink/10" />
+            <p className="font-display text-[15px] font-semibold leading-snug">Spotted litter nearby?</p>
+            <p className="mt-1 text-xs leading-relaxed text-ink/70">Report it in under a minute and earn 10 points.</p>
+            <Link
+              href="/user/report"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lime-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:gap-2.5"
+            >
+              Report now <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
+
+        <div className="mt-5 border-t border-ink-900/10 pt-4">
+          {!collapsed && (
+            <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-ink-400">Account</p>
+          )}
+          <div className="space-y-0.5">
+            {account.map((item) => (
+              <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+            ))}
+          </div>
+        </div>
       </nav>
-    </div>
+    </>
+  );
+}
+
+type SidebarProps = {
+  collapsed: boolean;
+  onToggle: () => void;
+  mobileOpen: boolean;
+  onClose: () => void;
+};
+
+export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }: SidebarProps) {
+  return (
+    <>
+      <aside
+        className={cn(
+          "fixed inset-y-3 left-3 z-40 hidden flex-col overflow-hidden rounded-[28px] border border-lime-700/10 bg-white text-ink shadow-soft transition-[width] duration-300 ease-out lg:flex",
+          collapsed ? "w-[76px]" : "w-[256px]"
+        )}
+      >
+        <Panel collapsed={collapsed} onToggle={onToggle} />
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-in fade-in-0" onClick={onClose} />
+          <aside className="absolute inset-y-2 left-2 flex w-[min(290px,calc(100vw-1rem))] flex-col overflow-hidden rounded-[28px] bg-white text-ink shadow-lift animate-in slide-in-from-left duration-300">
+            <Panel collapsed={false} onClose={onClose} />
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

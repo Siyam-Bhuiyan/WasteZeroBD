@@ -1,45 +1,20 @@
-"use client";
+import type { Metadata } from "next";
+import "../globals.css";
+import { fontVariables } from "@/lib/fonts";
+import AppShell from "@/components/app/AppShell";
 
-import { useState } from "react";
-import { usePathname } from "next/navigation";
-import Header from "@/components/header";
-import Sidebar from "@/components/Sidebar";
-import "./globals.css";
-import { Toaster } from "react-hot-toast";
+export const metadata: Metadata = {
+  title: { default: "WasteZero Bangladesh", template: "%s · WasteZero" },
+  description: "Report waste, help collect it, earn points and trade recyclables across Bangladesh.",
+  // Served from /public: an icon file inside /app would go through the SVG-to-component loader
+  icons: { icon: "/icon.svg" },
+};
 
-export default function UserLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const hiddenRoutes = ["/admin/certificate-reviews", "/admin"];
-  const shouldShowSidebar = !hiddenRoutes.includes(pathname);
-
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
-
+export default function UserLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="flex min-h-screen bg-[#ecfdf5]">
-        {/* Sidebar */}
-        {shouldShowSidebar && (
-          <Sidebar
-            isSidebarOpen={isSidebarOpen}
-            toggleSidebar={toggleSidebar}
-          />
-        )}
-
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col min-h-screen">
-          <Header onMenuClick={toggleSidebar} totalEarnings={0} />
-          <main className="flex-1 p-4 lg:p-8 overflow-auto">{children}</main>
-        </div>
-
-        <Toaster />
+    <html lang="en" className={fontVariables}>
+      <body>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

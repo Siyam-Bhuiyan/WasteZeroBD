@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* WasteZero design system: shared by the app (/user) and the landing page (/landing). */
+
+@layer base {
+  :root {
+    --background: 80 23% 95%;
+    --foreground: 152 36% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 152 36% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 152 36% 9%;
+    --primary: 152 36% 9%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 98 19% 92%;
+    --secondary-foreground: 152 36% 9%;
+    --muted: 98 19% 92%;
+    --muted-foreground: 143 10% 39%;
+    --accent: 92 41% 92%;
+    --accent-foreground: 152 36% 9%;
+    --destructive: 347 77% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 96 18% 89%;
+    --input: 97 18% 86%;
+    --ring: 160 84% 39%;
+    --chart-1: 160 84% 39%;
+    --chart-2: 82 85% 67%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 199 89% 48%;
+    --chart-5: 262 83% 58%;
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 32, 24, 0.2) transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply min-h-screen bg-cream font-sans text-ink antialiased;
+  }
+
+  /* One soft green backdrop behind every page */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(60rem 40rem at 100% 0%, rgba(152,219,124, 0.18), transparent 70%),
+      radial-gradient(55rem 40rem at 0% 55%, rgba(63, 122, 90, 0.16), transparent 70%),
+      linear-gradient(180deg, #e6efe3 0%, #f3f7ef 50%, #e4eee2 100%);
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  ::selection {
+    background: #C6EBB6;
+    color: #0f2018;
+  }
+}
+
+@layer components {
+  /* White rounded surface used by every card */
+  .surface {
+    @apply rounded-3xl border border-ink-900/[0.06] bg-white shadow-soft;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-semibold text-ink-700;
+  }
+
+  .field {
+    @apply block w-full rounded-2xl border border-ink-900/10 bg-white px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-ink-400 focus:border-lime-600 focus:ring-4 focus:ring-lime-500/15 disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-400;
+  }
+
+  .field-select {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235A6F62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-ink-900/10 bg-white/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-600 backdrop-blur;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .skeleton {
+    @apply animate-shimmer rounded-xl;
+    background-image: linear-gradient(90deg, #e8ede4 0%, #f5f7f2 50%, #e8ede4 100%);
+    background-size: 200% 100%;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .bg-grid {
+    background-image: linear-gradient(to right, rgba(15, 32, 24, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 32, 24, 0.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .bg-grid-light {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .bg-dots {
+    background-image: radial-gradient(rgba(15, 32, 24, 0.14) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .mask-radial {
+    mask-image: radial-gradient(ellipse at center, #000 35%, transparent 72%);
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Each page fades in when it opens */
+.page-enter > * {
+  animation: page-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Landing page: sections slide in as they scroll into view (only when JavaScript runs) */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js .reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Marquee pauses while hovered */
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Keep Leaflet's own layers below the sticky header */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  font-family: inherit;
+}
+
+/* Tint Leaflet's blue map pin to the theme green */
+img.leaflet-marker-icon {
+  filter: hue-rotate(-60deg) saturate(1.2) brightness(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Printing the certificate prints only the certificate */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #certificate,
+  #certificate * {
+    visibility: visible !important;
+  }
+
+  #certificate {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

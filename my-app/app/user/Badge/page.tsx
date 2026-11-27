@@ -1,70 +1,31 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Card } from '@/components/ui/card';
-import { Trophy, Download, Award, Shield, Star, Leaf, Globe, Recycle, TreePine } from 'lucide-react';
+import Link from 'next/link';
+import { Fraunces } from 'next/font/google';
+import { ArrowLeft, Award, Globe, Leaf, Printer, Shield, Trophy } from 'lucide-react';
 import { getUserCertificateStats } from '@/utils/db/actions';
-import logo1 from '@/app/user/Badge/logo1.png';
-import logo2 from '@/app/user/Badge/logo2.png';
+import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/app/PageHeader';
+import { LogoMark } from '@/components/app/Logo';
 import signature1 from '@/app/user/Badge/signature1.png';
 import signature2 from '@/app/user/Badge/signature2.png';
 import signature3 from '@/app/user/Badge/signature3.png'
-// Enhanced Decorative Border SVG Component
-const DecorativeBorder = ({ color }) => (
-  <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100">
-    <defs>
-      <pattern id="leafPattern" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
-        <path d="M2,5 Q5,2 8,5 T2,5" fill="none" stroke={color} strokeWidth="0.2" />
-      </pattern>
-    </defs>
 
-    {/* Outer Frame */}
-    <path
-      d="M 10,0 L 90,0 Q 100,0 100,10 L 100,90 Q 100,100 90,100 L 10,100 Q 0,100 0,90 L 0,10 Q 0,0 10,0"
-      fill="none"
-      stroke={color}
-      strokeWidth="0.5"
-      vectorEffect="non-scaling-stroke"
-    />
+const serif = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 
-    {/* Inner Frame */}
-    <path
-      d="M 20,5 L 80,5 Q 95,5 95,20 L 95,80 Q 95,95 80,95 L 20,95 Q 5,95 5,80 L 5,20 Q 5,5 20,5"
-      fill="none"
-      stroke={color}
-      strokeWidth="0.3"
-      vectorEffect="non-scaling-stroke"
-    />
+type Level = 'platinum' | 'gold' | 'silver' | 'bronze' | 'starter';
 
-    {/* Corner Decorations */}
-    {[0, 90].map(x => [0, 90].map(y => (
-      <circle key={`${x}-${y}`} cx={x + 5} cy={y + 5} r="3" fill="url(#leafPattern)" />
-    )))}
-  </svg>
-);
-
-// Enhanced Certificate Seal Component
-const CertificateSeal = ({ type, className }) => (
-  <div className={`relative ${className}`}>
-    <div className="absolute inset-0 rounded-full border-4 border-current opacity-20 animate-pulse" />
-    <div className="absolute inset-2 rounded-full border-2 border-current opacity-30" />
-    <div className="absolute inset-4 rounded-full border border-current opacity-40" />
-    <div className="relative z-10 p-2">
-      {getBadgeIcon(type)}
-    </div>
-  </div>
-);
-
-const getBadgeIcon = (type) => {
+const getBadgeIcon = (type: Level) => {
   switch (type) {
-    case 'platinum': return <Globe className="w-16 h-16 text-indigo-400 drop-shadow-lg" />;
-    case 'gold': return <Trophy className="w-16 h-16 text-yellow-500 drop-shadow-lg" />;
-    case 'silver': return <Award className="w-16 h-16 text-gray-400 drop-shadow-lg" />;
-    case 'bronze': return <Shield className="w-16 h-16 text-orange-400 drop-shadow-lg" />;
-    default: return <Leaf className="w-16 h-16 text-slate-400 drop-shadow-lg" />;
+    case 'platinum': return Globe;
+    case 'gold': return Trophy;
+    case 'silver': return Award;
+    case 'bronze': return Shield;
+    default: return Leaf;
   }
 };
 
-const getCertificateType = (points: number, reported: number, collected: number) => {
+const getCertificateType = (points: number, reported: number, collected: number): Level => {
   if (points === 0 && reported === 0 && collected === 0) return 'starter';
   if (points > 300 && reported > 150 && collected > 90) return 'platinum';
   if (points > 200 && reported > 100 && collected > 60) return 'gold';
@@ -72,45 +33,29 @@ const getCertificateType = (points: number, reported: number, collected: number)
   return 'bronze';
 };
 
-const colorSchemes = {
-  platinum: {
-    bg: 'bg-gradient-to-br from-indigo-50 via-white to-purple-50',
-    border: 'text-indigo-400',
-    text: 'text-indigo-700',
-    gradient: 'bg-gradient-to-r from-indigo-500 via-purple-300 to-indigo-500'
-  },
-  gold: {
-    bg: 'bg-gradient-to-br from-yellow-50 via-white to-amber-50',
-    border: 'text-yellow-500',
-    text: 'text-yellow-700',
-    gradient: 'bg-gradient-to-r from-yellow-500 via-amber-300 to-yellow-500'
-  },
-  silver: {
-    bg: 'bg-gradient-to-br from-gray-50 via-white to-blue-50',
-    border: 'text-gray-400',
-    text: 'text-gray-700',
-    gradient: 'bg-gradient-to-r from-gray-400 via-blue-200 to-gray-400'
-  },
-  bronze: {
-    bg: 'bg-gradient-to-br from-orange-50 via-white to-rose-50',
-    border: 'text-orange-400',
-    text: 'text-orange-700',
-    gradient: 'bg-gradient-to-r from-orange-400 via-rose-300 to-orange-400'
-  },
-  starter: {
-    bg: 'bg-gradient-to-br from-emerald-50 via-white to-teal-50',
-    border: 'text-emerald-400',
-    text: 'text-emerald-700',
-    gradient: 'bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400'
-  }
+// Accent colours for each level
+const colorSchemes: Record<Level, { main: string; light: string; seal: string }> = {
+  platinum: { main: '#0F2018', light: '#98DB7C', seal: 'linear-gradient(135deg,#33443A,#0F2018)' },
+  gold: { main: '#203128', light: '#98DB7C', seal: 'linear-gradient(135deg,#44574B,#14251C)' },
+  silver: { main: '#33443A', light: '#C6EBB6', seal: 'linear-gradient(135deg,#5A6F62,#203128)' },
+  bronze: { main: '#44574B', light: '#C6EBB6', seal: 'linear-gradient(135deg,#5A6F62,#33443A)' },
+  starter: { main: '#33443A', light: '#C6EBB6', seal: 'linear-gradient(135deg,#5A6F62,#203128)' },
 };
 
-const AchievementBadge = ({ icon: Icon, label, value, color }) => (
-  <div className="flex flex-col items-center p-4 bg-white bg-opacity-60 rounded-lg backdrop-blur-sm border border-opacity-20 transform hover:scale-105 transition-transform">
-    <Icon className={`w-8 h-8 ${color} mb-2`} />
-    <p className="font-serif text-green-700 text-sm">{label}</p>
-    <p className="text-2xl font-bold">{value}</p>
-  </div>
+const signatures = [
+  { src: signature1, title: 'Director of Sustainability', team: 'Environmental Protection Division' },
+  { src: signature2, title: 'Program Coordinator', team: 'Zero Waste Initiative' },
+  { src: signature3, title: 'Director of Renewable Resources', team: 'Clean Energy Solutions Division' },
+];
+
+// A small leafy flourish for the certificate corners
+const Corner = ({ color, className }: { color: string; className: string }) => (
+  <svg viewBox="0 0 60 60" className={`absolute h-[7%] w-auto ${className}`} fill="none" stroke={color} strokeWidth="1.4" aria-hidden="true">
+    <path d="M4 56V20C4 11 11 4 20 4h36" />
+    <path d="M12 56V26c0-8 6-14 14-14h30" opacity=".5" />
+    <path d="M20 4c-2 7 2 13 9 14-1-7-4-12-9-14Z" fill={color} fillOpacity=".25" />
+    <path d="M4 20c7 2 13-2 14-9-7 1-12 4-14 9Z" fill={color} fillOpacity=".25" />
+  </svg>
 );
 
 const CertificatePage = () => {
@@ -152,111 +97,123 @@ const CertificatePage = () => {
   );
 
   const colors = colorSchemes[certificateType];
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-green-500 border-t-transparent" />
-      </div>
-    );
-  }
+  const SealIcon = getBadgeIcon(certificateType);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 p-8">
-      <Card className={`w-full max-w-4xl ${colors.bg} p-12 relative overflow-hidden shadow-2xl`}>
-        <DecorativeBorder color={colors.border} />
+    <div>
+      <PageHeader
+        eyebrow="Your certificate"
+        icon={Award}
+        title="Certificate of Excellence"
+        description="Print it, or choose “Save as PDF” in the print window to download it."
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/user/certificate/status">
+                <ArrowLeft />
+                Back
+              </Link>
+            </Button>
+            <Button onClick={() => window.print()} disabled={loading} aria-label="Download Certificate">
+              <Printer />
+              Download / Print
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex justify-between mb-8">
-          <img src={logo1.src} alt="Organization Logo 1" className="h-20 w-auto" />
-          <img src={logo2.src} alt="Organization Logo 2" className="h-20 w-auto" />
-        </div>
-
-        <div className="text-center space-y-8 relative z-10">
-          <div className={`${colors.gradient} text-transparent bg-clip-text`}>
-            <h1 className="text-5xl font-serif tracking-wider mb-2">Certificate of Excellence</h1>
-            <h2 className="text-3xl font-serif">in Environmental Stewardship</h2>
-          </div>
-
-          <div className="flex flex-col items-center space-y-4">
-            <CertificateSeal type={certificateType} className={colors.text} />
-            <h2 className={`text-2xl ${colors.text} capitalize font-serif`}>
-              {certificateType} Level Achievement
-            </h2>
-          </div>
-
-          <div className="space-y-4 my-8">
-            <p className="text-xl text-gray-600 font-serif">This certificate proudly recognizes</p>
-            <p className="text-4xl font-script text-gray-800 italic mb-2">{userData.name}</p>
-            <p className="text-lg text-gray-600 font-serif">for outstanding contributions to environmental conservation</p>
-          </div>
-
-          {/* <div className="grid grid-cols-3 gap-6 my-8">
-            <AchievementBadge 
-              icon={Trophy} 
-              label="Total Points Earned"
-              value={userData.points}
-              color="text-yellow-500"
-            />
-            <AchievementBadge 
-              icon={Globe} 
-              label="Wastes Reported"
-              value={userData.reportedWastes}
-              color="text-blue-500"
-            />
-            <AchievementBadge 
-              icon={Recycle} 
-              label="Wastes Collected"
-              value={userData.collectedWastes}
-              color="text-green-500"
-            />
-          </div> */}
-
-          <div className="max-w-2xl mx-auto">
-            <p className="text-gray-600 italic font-serif text-lg leading-relaxed">
-              "In recognition of exemplary dedication to environmental sustainability,
-              waste reduction, and community leadership in promoting a cleaner,
-              greener future for all."
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-8 mt-12">
-            <div className="text-center">
-              <img src={signature1.src} alt="Director's Signature" className="h-12 w-auto mx-auto mb-2" />
-              <p className="text-sm text-gray-600 font-serif">Director of Sustainability</p>
-              <p className="text-xs text-gray-500">Environmental Protection Division</p>
-            </div>
-            <div className="text-center">
-              <img src={signature2.src} alt="Director's Signature" className="h-12 w-auto mx-auto mb-2" />
-              <p className="text-sm text-gray-600 font-serif">Program Coordinator</p>
-              <p className="text-xs text-gray-500">Zero Waste Initiative</p>
-            </div>
-            <div className="text-center">
-              <img src={signature3.src} alt="Director's Signature" className="h-12 w-auto mx-auto mb-2" />
-              <p className="text-sm text-gray-600 font-serif">Director of Renewable Resources</p>
-              <p className="text-xs text-gray-500">Clean Energy Solutions Division</p>
-            </div>
-          </div>
-
-          <div className="flex justify-between text-sm text-gray-600 mt-8">
-            <div>
-              <p>Certificate No: {userData.certificateNumber}</p>
-              <p className="text-xs text-gray-500">Verify at: verify.zerowaste.org</p>
-            </div>
-            <div>
-              <p>Issued on {userData.date}</p>
-              <p className="text-xs text-gray-500">Valid for one year from issue date</p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={() => { }}
-          className="absolute bottom-4 right-4 p-3 rounded-full bg-green-600 text-white hover:bg-green-700 transition-colors shadow-lg group"
-          aria-label="Download Certificate"
+      {loading ? (
+        <div className="skeleton mx-auto aspect-[1.414/1] w-full max-w-5xl rounded-3xl" />
+      ) : (
+        <div
+          id="certificate"
+          className={`${serif.variable} relative mx-auto aspect-[1.414/1] w-full max-w-5xl overflow-hidden rounded-3xl bg-[#FBFAF4] p-[2.2%] shadow-lift [container-type:inline-size]`}
         >
-          <Download className="w-6 h-6 group-hover:scale-110 transition-transform" />
-        </button>
-      </Card>
+          {/* soft paper texture */}
+          <div className="pointer-events-none absolute inset-0 bg-dots opacity-[0.25]" />
+          <div className="absolute -right-[10%] -top-[25%] h-[60%] w-[45%] rounded-full blur-3xl" style={{ background: colors.light, opacity: 0.25 }} />
+
+          <div className="relative h-full w-full rounded-[1.2cqw] border-[0.35cqw] p-[1.6%]" style={{ borderColor: colors.main }}>
+            <div
+              className="relative flex h-full w-full flex-col items-center justify-between rounded-[0.8cqw] border px-[7%] py-[3.2%] text-center"
+              style={{ borderColor: colors.light }}
+            >
+              <Corner color={colors.main} className="left-[1.5%] top-[2%]" />
+              <Corner color={colors.main} className="right-[1.5%] top-[2%] -scale-x-100" />
+              <Corner color={colors.main} className="bottom-[2%] left-[1.5%] -scale-y-100" />
+              <Corner color={colors.main} className="bottom-[2%] right-[1.5%] -scale-100" />
+
+              {/* Brand and seal */}
+              <div className="flex w-full items-center justify-between">
+                <div className="flex items-center gap-[1cqw] text-left">
+                  <LogoMark tone="ink" className="h-[4.2cqw] w-[4.2cqw] rounded-[1cqw]" />
+                  <div className="leading-tight">
+                    <p className="font-display text-[1.7cqw] font-bold text-ink">WasteZero</p>
+                    <p className="text-[0.95cqw] font-semibold uppercase tracking-[0.2em] text-ink-400">Bangladesh</p>
+                  </div>
+                </div>
+                <div className="relative grid h-[8.5cqw] w-[8.5cqw] place-items-center rounded-full text-white shadow-lift" style={{ background: colors.seal }}>
+                  <span className="absolute inset-[6%] rounded-full border border-dashed border-white/70" />
+                  <SealIcon className="h-[3.6cqw] w-[3.6cqw] drop-shadow" />
+                </div>
+                <div className="text-right text-[1cqw] leading-relaxed text-ink-500">
+                  <p className="font-semibold text-ink-700">No. {userData.certificateNumber}</p>
+                  <p>Issued on {userData.date}</p>
+                </div>
+              </div>
+
+              {/* Title */}
+              <div>
+                <p className="text-[1.1cqw] font-bold uppercase tracking-[0.4em]" style={{ color: colors.main }}>
+                  {certificateType} Level Achievement
+                </p>
+                <h1 className="mt-[1cqw] font-serif text-[4.6cqw] font-medium leading-none tracking-tight text-ink">
+                  Certificate of Excellence
+                </h1>
+                <p className="mt-[0.8cqw] font-serif text-[2cqw] italic text-ink-500">in Environmental Stewardship</p>
+              </div>
+
+              {/* Recipient */}
+              <div className="w-full">
+                <p className="text-[1.35cqw] text-ink-500">This certificate proudly recognizes</p>
+                <p className="mx-auto mt-[0.6cqw] w-fit border-b px-[3cqw] pb-[0.6cqw] font-serif text-[5cqw] italic leading-tight text-ink" style={{ borderColor: colors.light }}>
+                  {userData.name}
+                </p>
+                <p className="mx-auto mt-[1.2cqw] max-w-[70%] text-[1.3cqw] leading-relaxed text-ink-500">
+                  for outstanding contributions to environmental conservation: exemplary dedication to waste reduction and
+                  community leadership for a cleaner, greener Bangladesh.
+                </p>
+              </div>
+
+              {/* Achievements */}
+              <div className="flex items-center justify-center gap-[3cqw] text-[1.15cqw]">
+                {[
+                  { label: 'Points earned', value: userData.points },
+                  { label: 'Wastes reported', value: userData.reportedWastes },
+                  { label: 'Wastes collected', value: userData.collectedWastes },
+                ].map((s) => (
+                  <div key={s.label}>
+                    <p className="font-serif text-[2.4cqw] font-semibold leading-none text-ink">{s.value}</p>
+                    <p className="mt-[0.4cqw] uppercase tracking-[0.14em] text-ink-400">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Signatures */}
+              <div className="grid w-full grid-cols-3 gap-[3cqw]">
+                {signatures.map(({ src, title, team }) => (
+                  <div key={title} className="text-center">
+                    <img src={src.src} alt={`${title} signature`} className="mx-auto h-[3.4cqw] w-auto mix-blend-multiply" />
+                    <div className="mx-auto mt-[0.4cqw] h-px w-4/5" style={{ background: colors.light }} />
+                    <p className="mt-[0.6cqw] font-serif text-[1.2cqw] text-ink-700">{title}</p>
+                    <p className="text-[0.95cqw] text-ink-400">{team}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

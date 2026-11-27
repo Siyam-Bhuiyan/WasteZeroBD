@@ -1,9 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Trash2, ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImageOff, Minus, Plus, ShieldCheck, ShoppingCart, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/app/PageHeader";
+import { EmptyState } from "@/components/app/EmptyState";
+import { cn } from "@/lib/utils";
+import { formatTk, wasteTone } from "@/lib/waste";
 
 // Define the TypeScript type for cart items
 interface CartItem {
@@ -60,7 +65,7 @@ const Cart = () => {
     return cartItems.map((cartItem) => {
       const matchedListing = listings.find((listing) => listing.id === cartItem.id);
       return matchedListing
-        ? { ...cartItem, imageUrl: matchedListing.imageUrl || "/placeholder.jpg" }
+        ? { ...cartItem, imageUrl: matchedListing.imageUrl || cartItem.imageUrl }
         : cartItem; // Fallback to cart item if listing not found
     });
   };
@@ -88,124 +93,126 @@ const Cart = () => {
     );
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        Loading...
-      </div>
-    );
-  }
-
   const decoratedCartItems = getDecoratedCartItems();
+  const units = cartItems.reduce((n, item) => n + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="mb-6">
-          <button
-            onClick={() => router.push("/user/market/buy")}
-            className="flex items-center text-green-600 hover:text-green-700"
-          >
-            <ArrowLeft className="w-5 h-5 mr-2" />
+    <div>
+      <PageHeader
+        eyebrow="Marketplace"
+        icon={ShoppingCart}
+        title="Shopping Cart"
+        description={units ? `${units} unit${units === 1 ? "" : "s"} from ${cartItems.length} listing${cartItems.length === 1 ? "" : "s"}.` : undefined}
+        actions={
+          <Button onClick={() => router.push("/user/market/buy")} variant="outline">
+            <ArrowLeft />
             Back to Shopping
-          </button>
+          </Button>
+        }
+      />
+
+      {loading ? (
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-4">
+            {[0, 1].map((i) => (
+              <div key={i} className="skeleton h-32 rounded-3xl" />
+            ))}
+          </div>
+          <div className="skeleton h-72 rounded-3xl" />
         </div>
-
-        <h1 className="text-3xl font-bold mb-8">Shopping Cart</h1>
-
-        {decoratedCartItems.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-gray-600 text-lg mb-4">Your cart is empty</p>
-            <button
-              onClick={() => router.push("/user/market/buy")}
-              className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700"
-            >
+      ) : decoratedCartItems.length === 0 ? (
+        <EmptyState
+          icon={ShoppingCart}
+          title="Your cart is empty"
+          description="Find recyclable materials from sellers near you."
+          action={
+            <Button onClick={() => router.push("/user/market/buy")}>
               Continue Shopping
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
-              {decoratedCartItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-lg shadow-md p-6 mb-4"
-                >
-                  <div className="flex items-center">
-                    <img
-                      src={item.imageUrl || "/placeholder.jpg"} // Use `imageUrl` directly
-                      alt={item.title}
-                      className="w-24 h-24 object-cover rounded-lg"
-                    />
-                    <div className="ml-6 flex-grow">
-                      <h3 className="text-lg font-semibold">{item.title}</h3>
-                      <p className="text-gray-600">Category: {item.wasteType}</p>
-                      <p className="text-green-600 font-semibold">
-                        ₹{item.price}/unit
-                      </p>
+              <ArrowRight />
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <ul className="space-y-4">
+            {decoratedCartItems.map((item) => (
+              <li key={item.id} className="surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+                <div className="h-24 w-full shrink-0 overflow-hidden rounded-2xl bg-ink-50 sm:w-24">
+                  {item.imageUrl && item.imageUrl !== "/placeholder.jpg" ? (
+                    <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center text-ink-300">
+                      <ImageOff className="h-6 w-6" />
                     </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
-                          }
-                          className="bg-gray-200 px-3 py-1 rounded-lg"
-                        >
-                          -
-                        </button>
-                        <span className="w-8 text-center">{item.quantity}</span>
-                        <button
-                          onClick={() =>
-                            updateQuantity(item.id, item.quantity + 1)
-                          }
-                          className="bg-gray-200 px-3 py-1 rounded-lg"
-                        >
-                          +
-                        </button>
-                      </div>
-                      <button
-                        onClick={() => removeItem(item.id)}
-                        className="text-red-500 hover:text-red-600"
-                      >
-                        <Trash2 className="w-5 h-5" />
-                      </button>
-                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate font-display text-lg font-semibold tracking-tight">{item.title}</h3>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
+                    <span className={cn("chip capitalize", wasteTone(item.wasteType))}>{item.wasteType}</span>
+                    <span className="font-semibold text-ink-600">{formatTk(item.price)} / unit</span>
                   </div>
                 </div>
-              ))}
-            </div>
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <div className="flex items-center gap-1 rounded-full bg-ink-50 p-1">
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      aria-label="Fewer"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-white text-ink shadow-sm transition hover:bg-ink-100 disabled:opacity-40"
+                      disabled={item.quantity <= 1}
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-8 text-center text-sm font-bold tabular-nums">{item.quantity}</span>
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      aria-label="More"
+                      className="grid h-8 w-8 place-items-center rounded-full bg-white text-ink shadow-sm transition hover:bg-ink-100"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className="w-24 text-right font-display text-lg font-semibold tabular-nums">{formatTk(item.price * item.quantity)}</p>
+                  <button
+                    onClick={() => removeItem(item.id)}
+                    aria-label="Remove"
+                    className="grid h-9 w-9 place-items-center rounded-full text-ink-400 transition hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Trash2 className="h-[18px] w-[18px]" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
 
-            <div className="lg:col-span-1">
-              <div className="bg-white rounded-lg shadow-md p-6 sticky top-6">
-                <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
-                <div className="space-y-4">
-                  {decoratedCartItems.map((item) => (
-                    <div key={item.id} className="flex justify-between">
-                      <span>
-                        {item.title} (x{item.quantity})
-                      </span>
-                      <span>Tk{item.price * item.quantity}</span>
-                    </div>
-                  ))}
-                  <div className="border-t pt-4">
-                    <div className="flex justify-between font-semibold">
-                      <span>Total</span>
-                      <span>Tk.{calculateTotal()}</span>
-                    </div>
-                  </div>
-                </div>
-                <button
-                  onClick={() => router.push("/user/market/checkout")}
-                  className="w-full mt-6 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors"
-                >
-                  Proceed to Checkout
-                </button>
+          <aside>
+            <div className="surface p-6 xl:sticky xl:top-24">
+              <h2 className="font-display text-lg font-semibold tracking-tight">Order Summary</h2>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {decoratedCartItems.map((item) => (
+                  <li key={item.id} className="flex justify-between gap-4">
+                    <span className="truncate text-ink-600">
+                      {item.title} <span className="text-ink-400">×{item.quantity}</span>
+                    </span>
+                    <span className="font-semibold tabular-nums">{formatTk(item.price * item.quantity)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex items-end justify-between border-t border-dashed border-ink-900/15 pt-5">
+                <span className="text-sm font-semibold text-ink-500">Total</span>
+                <span className="font-display text-3xl font-semibold tabular-nums">{formatTk(calculateTotal())}</span>
               </div>
+              <Button onClick={() => router.push("/user/market/checkout")} size="lg" className="mt-6 w-full">
+                Proceed to Checkout
+                <ArrowRight />
+              </Button>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-400">
+                <ShieldCheck className="h-3.5 w-3.5" /> Demo payment, no money is charged
+              </p>
             </div>
-          </div>
-        )}
-      </div>
+          </aside>
+        </div>
+      )}
     </div>
   );
 };

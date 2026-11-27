@@ -21,8 +21,8 @@ const nextConfig = {
         return [
           {
             source: '/', // Root route
-            destination: '/user', // Redirect to /user
-            permanent: true, // Permanent redirect (301)
+            destination: '/landing', // Visitors start on the landing page
+            permanent: false, // Temporary, so browsers do not cache it
           },
         ];
       },

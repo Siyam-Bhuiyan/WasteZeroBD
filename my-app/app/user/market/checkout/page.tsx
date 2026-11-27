@@ -1,13 +1,18 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, CreditCard, Lock, MapPin, Truck } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/app/PageHeader";
+import { formatTk } from "@/lib/waste";
+
+const steps = ["Cart", "Details", "Payment"];
 
 const CheckoutForm = () => {
   const router = useRouter();
   const [total, setTotal] = useState(0);
+  const [items, setItems] = useState<{ id: number; title: string; price: number; quantity: number }[]>([]);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -20,6 +25,7 @@ const CheckoutForm = () => {
 
   useEffect(() => {
     const cart = JSON.parse(localStorage.getItem("cartItems") || "[]");
+    setItems(cart);
     setTotal(cart.reduce((sum: number, item: any) => sum + item.price * item.quantity, 0));
   }, []);
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -45,115 +51,107 @@ const CheckoutForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-3xl mx-auto px-4">
-        <button
-          onClick={() => router.back()}
-          className="flex items-center text-green-600 hover:text-green-700 mb-6"
-        >
-          <ArrowLeft className="w-5 h-5 mr-2" />
-          Back to Cart
-        </button>
+    <div>
+      <PageHeader
+        eyebrow="Marketplace"
+        icon={Truck}
+        title="Checkout"
+        description="Where should the seller deliver your order?"
+        actions={
+          <Button onClick={() => router.back()} variant="outline">
+            <ArrowLeft />
+            Back to Cart
+          </Button>
+        }
+      />
 
-        <Card className="p-6">
-          <div className="flex items-center mb-8">
-            <div className="flex items-center">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center bg-green-600 text-white" />
-              <span className="ml-2">Information</span>
+      {/* Progress */}
+      <ol className="mb-6 flex items-center gap-2 text-sm">
+        {steps.map((step, i) => (
+          <li key={step} className="flex items-center gap-2">
+            <span
+              className={
+                i < 1
+                  ? "grid h-7 w-7 place-items-center rounded-full bg-lime-600 text-xs font-bold text-white"
+                  : i === 1
+                    ? "grid h-7 w-7 place-items-center rounded-full bg-lime-600 text-xs font-bold text-white"
+                    : "grid h-7 w-7 place-items-center rounded-full bg-white text-xs font-bold text-ink-400 ring-1 ring-ink-900/10"
+              }
+            >
+              {i + 1}
+            </span>
+            <span className={i === 1 ? "font-semibold text-ink" : "font-medium text-ink-400"}>{step}</span>
+            {i < steps.length - 1 && <span className="mx-1 h-px w-8 bg-ink-900/15 sm:w-14" />}
+          </li>
+        ))}
+      </ol>
+
+      <form onSubmit={handleCheckout} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="surface p-6 sm:p-8">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
+            <MapPin className="h-5 w-5 text-ink-700" /> Delivery details
+          </h2>
+          <div className="mt-6 space-y-5">
+            <div className="grid gap-5 md:grid-cols-2">
+              <div>
+                <label htmlFor="fullName" className="field-label">Full Name</label>
+                <input id="fullName" type="text" name="fullName" value={formData.fullName} onChange={handleInputChange} className="field" />
+              </div>
+              <div>
+                <label htmlFor="email" className="field-label">Email</label>
+                <input id="email" type="email" name="email" value={formData.email} onChange={handleInputChange} className="field" />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="phone" className="field-label">Phone</label>
+              <input id="phone" type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className="field" placeholder="01XXXXXXXXX" />
+            </div>
+            <div>
+              <label htmlFor="address" className="field-label">Address</label>
+              <textarea id="address" name="address" value={formData.address} onChange={handleInputChange} className="field resize-none" rows={3} />
+            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <div>
+                <label htmlFor="city" className="field-label">City</label>
+                <input id="city" type="text" name="city" value={formData.city} onChange={handleInputChange} className="field" />
+              </div>
+              <div>
+                <label htmlFor="state" className="field-label">Division</label>
+                <input id="state" type="text" name="state" value={formData.state} onChange={handleInputChange} className="field" />
+              </div>
             </div>
           </div>
+        </section>
 
-          <form onSubmit={handleCheckout}>
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    name="fullName"
-                    value={formData.fullName}
-                    onChange={handleInputChange}
-                    className="w-full p-2 border rounded-lg"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className="w-full p-2 border rounded-lg"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone
-                </label>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  className="w-full p-2 border rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Address
-                </label>
-                <textarea
-                  name="address"
-                  value={formData.address}
-                  onChange={handleInputChange}
-                  className="w-full p-2 border rounded-lg"
-                  rows={3}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    City
-                  </label>
-                  <input
-                    type="text"
-                    name="city"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                    className="w-full p-2 border rounded-lg"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    State
-                  </label>
-                  <input
-                    type="text"
-                    name="state"
-                    value={formData.state}
-                    onChange={handleInputChange}
-                    className="w-full p-2 border rounded-lg"
-                  />
-                </div>
-              </div>
-            </div>
+        <aside>
+          <div className="surface p-6 xl:sticky xl:top-24">
+            <h2 className="font-display text-lg font-semibold tracking-tight">Your order</h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {items.map((item) => (
+                <li key={item.id} className="flex justify-between gap-4">
+                  <span className="truncate text-ink-600">
+                    {item.title} <span className="text-ink-400">×{item.quantity}</span>
+                  </span>
+                  <span className="font-semibold tabular-nums">{formatTk(item.price * item.quantity)}</span>
+                </li>
+              ))}
+              {items.length === 0 && <li className="text-ink-400">Your cart is empty.</li>}
+            </ul>
+            <p className="mt-5 border-t border-dashed border-ink-900/15 pt-5 text-right font-display text-2xl font-semibold tabular-nums">
+              Order total: {formatTk(total)}
+            </p>
 
-            <p className="mt-6 text-right text-lg font-semibold">Order total: Tk {total}</p>
-
-            <button
-              type="submit"
-              className="w-full mt-2 py-2 rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors"
-            >
+            <Button type="submit" size="lg" className="mt-5 w-full">
+              <CreditCard />
               Confirm Order
-            </button>
-          </form>
-        </Card>
-      </div>
+              <ArrowRight />
+            </Button>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-400">
+              <Lock className="h-3.5 w-3.5" /> Next: demo payment, no money is charged
+            </p>
+          </div>
+        </aside>
+      </form>
     </div>
   );
 };

@@ -1,34 +1,29 @@
-import React from 'react';
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-interface CardProps {
-  children: React.ReactNode;
-  className?: string;
+type DivProps = React.HTMLAttributes<HTMLDivElement>;
+
+export function Card({ className, ...props }: DivProps) {
+  return <div className={cn("surface", className)} {...props} />;
 }
 
-export const Card: React.FC<CardProps> = ({ children, className }) => {
+export function CardHeader({ className, ...props }: DivProps) {
+  return <div className={cn("flex flex-col gap-1 p-6 pb-0", className)} {...props} />;
+}
+
+export function CardContent({ className, ...props }: DivProps) {
+  return <div className={cn("p-6", className)} {...props} />;
+}
+
+export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <div className={`rounded-lg shadow-md bg-white ${className || ''}`}>
-      {children}
-    </div>
+    <h2
+      className={cn("font-display text-lg font-semibold tracking-tight text-ink", className)}
+      {...props}
+    />
   );
-};
+}
 
-export const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="p-4 border-b">
-    {children}
-  </div>
-);
-
-export const CardContent: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="p-4">
-    {children}
-  </div>
-);
-
-export const CardDescription: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="text-sm text-gray-500">{children}</p>
-);
-
-export const CardTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h2 className="text-lg font-semibold text-gray-800">{children}</h2>
-);
+export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
+  return <p className={cn("text-sm text-ink-500", className)} {...props} />;
+}
