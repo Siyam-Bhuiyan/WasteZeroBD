@@ -43,7 +43,7 @@ export function Wordmark({ className, light = false }: { className?: string; lig
       <span
         className={cn(
           "mt-1 text-[10px] font-semibold uppercase tracking-[0.22em]",
-          light ? "text-white/45" : "text-ink-400"
+          light ? "text-white/55" : "text-ink-400"
         )}
       >
         Bangladesh

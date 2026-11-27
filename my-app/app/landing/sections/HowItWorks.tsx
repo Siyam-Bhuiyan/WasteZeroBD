@@ -67,40 +67,42 @@ const steps = [
     n: "01",
     icon: Camera,
     title: "Snap and report",
-    text: "Photo and pin. AI names the type and weight.",
     visual: <ReportVisual />,
   },
   {
     n: "02",
     icon: Truck,
     title: "Someone collects it",
-    text: "A collector clears it and proves it with a photo.",
     visual: <StatusVisual />,
   },
   {
     n: "03",
     icon: Coins,
     title: "Everyone earns",
-    text: "Points for every report and verified pickup.",
     visual: <PointsVisual />,
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how" className="relative isolate scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
-      <HowItWorksBackdrop />
+    <section id="how" className="px-5 pb-20 pt-24 sm:px-8 lg:pb-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          eyebrow="How it works"
-          title={
-            <>
-              From litter to <Accent>reward</Accent> in three steps.
-            </>
-          }
-        />
+        {/* The picture is never wider than the cards, and never taller than the screen */}
+        <div className="relative w-full md:aspect-[3/2] md:max-h-[max(28rem,calc(100svh-7rem))] md:overflow-hidden md:rounded-4xl md:shadow-soft">
+          <div className="md:absolute md:inset-x-0 md:top-0 md:z-10 md:px-8 md:pt-10">
+            <SectionHeading
+              eyebrow="How it works"
+              title={
+                <>
+                  From litter to <Accent>reward</Accent> in three steps.
+                </>
+              }
+            />
+          </div>
+          <HowItWorksBackdrop />
+        </div>
 
-        <ol className="mt-14 grid gap-5 md:grid-cols-3">
+        <ol className="mt-6 grid gap-5 md:grid-cols-3">
           {steps.map((step, i) => (
             <li key={step.n} className="reveal" style={{ "--reveal-delay": `${i * 120}ms` } as React.CSSProperties}>
               <div className="surface group flex h-full flex-col p-7 transition duration-500 hover:-translate-y-1 hover:shadow-lift">
@@ -113,7 +115,6 @@ export function HowItWorks() {
                   </span>
                 </div>
                 <h3 className="mt-6 text-2xl font-semibold">{step.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-500">{step.text}</p>
                 <div className="mt-8 flex flex-1 flex-col justify-end">
                   <div className="rounded-2xl bg-ink-50 p-4">{step.visual}</div>
                 </div>

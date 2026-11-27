@@ -168,7 +168,7 @@ export default function ProfilePage() {
           <div className="absolute -bottom-24 left-1/3 -z-10 h-64 w-64 rounded-full bg-lime-300/10 blur-3xl" />
         </div>
         <div className="flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-end sm:px-8">
-          <div className="-mt-14">
+          <div className="relative z-10 -mt-14">
             <Avatar
               src={photo || user.avatar}
               name={user.name}

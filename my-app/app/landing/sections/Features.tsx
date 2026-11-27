@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Award, House, Leaf, MapPin, Recycle, Smartphone, Sparkles, Tag, Truck } from "lucide-react";
+import { ArrowUpRight, House, Leaf, MapPin, Recycle, Smartphone, Sparkles, Tag, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { wasteTone } from "@/lib/waste";
 import { Accent, SectionHeading } from "./ui";
@@ -36,7 +37,7 @@ function Tile({
   href: string;
   eyebrow: string;
   title: string;
-  text: string;
+  text?: string;
   tone?: Tone;
   className?: string;
   delay?: number;
@@ -56,7 +57,7 @@ function Tile({
           <div className="max-w-md">
             <p className={cn("text-[11px] font-bold uppercase tracking-[0.18em]", t.eyebrow)}>{eyebrow}</p>
             <h3 className="mt-3 text-2xl font-semibold leading-tight sm:text-[1.7rem]">{title}</h3>
-            <p className={cn("mt-2 text-[15px] leading-relaxed", t.text)}>{text}</p>
+            {text && <p className={cn("mt-2 text-[15px] leading-relaxed", t.text)}>{text}</p>}
           </div>
           <span
             className={cn(
@@ -74,9 +75,9 @@ function Tile({
 }
 
 const reports = [
-  { type: "Plastic", icon: Recycle, kg: "2.5 kg", place: "Dhanmondi", chip: "bg-lime-300/15 text-lime-200", pos: "left-0 top-8 -rotate-6" },
-  { type: "Organic", icon: Leaf, kg: "4 kg", place: "Mirpur 10", chip: "bg-lime-300/15 text-lime-200", pos: "left-[28%] top-0 rotate-3" },
-  { type: "E-waste", icon: Smartphone, kg: "1 kg", place: "Gulshan", chip: "bg-lime-300/15 text-lime-200", pos: "left-[56%] top-10 -rotate-2" },
+  { type: "Plastic", image: "/waste-plastic.webp", icon: Recycle, kg: "2.5 kg", place: "Dhanmondi", chip: "bg-lime-300/15 text-lime-200", pos: "left-0 top-8 -rotate-6" },
+  { type: "Organic", image: "/waste-organic.webp", icon: Leaf, kg: "4 kg", place: "Mirpur 10", chip: "bg-lime-300/15 text-lime-200", pos: "left-[28%] top-0 rotate-3" },
+  { type: "E-waste", image: "/waste-ewaste.webp", icon: Smartphone, kg: "1 kg", place: "Gulshan", chip: "bg-lime-300/15 text-lime-200", pos: "left-[56%] top-10 -rotate-2" },
 ];
 
 const pins = [
@@ -119,12 +120,11 @@ export function Features() {
             href="/user/report"
             eyebrow="Report"
             title="Snap it, and AI sorts it"
-            text="AI reads the type and weight from your photo."
             tone="ink"
             className="lg:col-span-7"
           >
             <div className="absolute inset-0 -z-10 bg-grid-light mask-radial opacity-60" />
-            <div className="relative h-52">
+            <div className="relative h-64">
               {reports.map((r) => (
                 <div
                   key={r.type}
@@ -133,10 +133,15 @@ export function Features() {
                     r.pos
                   )}
                 >
-                  <div className="grid h-14 place-items-center rounded-xl bg-gradient-to-br from-ink-700/60 to-ink-950">
-                    <r.icon className="h-6 w-6 text-white/60" strokeWidth={1.6} />
-                  </div>
-                  <span className={cn("chip mt-3 text-[11px]", r.chip)}>{r.type}</span>
+                  <Image
+                    src={r.image}
+                    alt={r.type}
+                    width={420}
+                    height={320}
+                    unoptimized
+                    className="h-24 w-full object-contain drop-shadow-[0_12px_18px_rgba(0,0,0,0.45)] transition duration-500 group-hover:scale-105"
+                  />
+                  <span className={cn("chip mt-2 text-[11px]", r.chip)}>{r.type}</span>
                   <p className="mt-2 text-sm font-semibold">{r.kg}</p>
                   <p className="flex items-center gap-1 text-[11px] text-white/50">
                     <MapPin className="h-3 w-3" /> {r.place}
@@ -151,7 +156,6 @@ export function Features() {
             href="/user/collect"
             eyebrow="Collect"
             title="Pick a task near you"
-            text="Clear an open report and verify it."
             className="lg:col-span-5"
             delay={100}
           >
@@ -179,7 +183,6 @@ export function Features() {
             href="/user/rewards"
             eyebrow="Rewards"
             title="Points that pay off"
-            text="Spend them on rewards."
             tone="lime"
             className="lg:col-span-4"
           >
@@ -205,7 +208,6 @@ export function Features() {
             href="/user/recycling-recommendations"
             eyebrow="Recycling AI"
             title="Ask how to recycle anything"
-            text="A photo gets you a recycling plan."
             className="lg:col-span-4"
             delay={100}
           >
@@ -229,10 +231,10 @@ export function Features() {
             href="/user/market"
             eyebrow="Marketplace"
             title="Sell what others can use"
-            text="Buy or sell sorted recyclables."
             className="lg:col-span-4"
             delay={200}
           >
+            <Image src="/market-recyclables.webp" alt="" width={460} height={388} unoptimized className="mx-auto mb-4 h-32 w-auto drop-shadow-[0_14px_14px_rgba(15,32,24,0.22)] transition duration-500 group-hover:scale-105" />
             <div className="flex flex-wrap gap-2">
               {materials.map(([type, label], i) => (
                 <span
@@ -254,24 +256,10 @@ export function Features() {
             href="/user/certificate/questions"
             eyebrow="Certificates"
             title="Get recognised for your work"
-            text="Five questions and a quick review."
             className="lg:col-span-5"
           >
             <div className="flex items-center gap-5">
-              <div className="flex -space-x-4">
-                {["bg-lime-200 text-lime-700", "bg-lime-600 text-white", "bg-lime-400 text-white"].map((g, i) => (
-                  <span
-                    key={g}
-                    className={cn(
-                      "grid h-16 w-16 place-items-center rounded-full shadow-soft ring-4 ring-white transition duration-500",
-                      g,
-                      i === 2 && "group-hover:-translate-y-2"
-                    )}
-                  >
-                    <Award className="h-7 w-7" />
-                  </span>
-                ))}
-              </div>
+              <Image src="/certificate-medal.webp" alt="" width={360} height={323} unoptimized className="h-36 w-auto shrink-0 animate-float-slow drop-shadow-[0_14px_14px_rgba(15,32,24,0.22)]" />
               <div>
                 <p className="text-sm font-bold">Bronze, Silver, Gold</p>
                 <p className="text-xs text-ink-500">Printable certificate with your name</p>
@@ -284,13 +272,12 @@ export function Features() {
             href="/user/residential"
             eyebrow="Doorstep pickup"
             title="We come to your door"
-            text="Book a home pickup in a minute."
             tone="emerald"
             className="lg:col-span-7"
             delay={100}
           >
             <div className="absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-lime-300/20 blur-3xl" />
-            <div className="relative h-36 overflow-hidden">
+            <div className="relative h-44 overflow-hidden">
               <div className="flex flex-wrap gap-2">
                 {["Dhanmondi", "Mohammadpur", "Tk 500 per pickup"].map((c) => (
                   <span key={c} className="chip bg-white/10 text-white ring-1 ring-white/15">
@@ -303,8 +290,8 @@ export function Features() {
                 <House className="h-12 w-12" strokeWidth={1.5} />
               </div>
               <div className="absolute inset-x-0 bottom-3 h-[3px] rounded-full bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.35)_0_18px,transparent_18px_32px)]" />
-              <div className="absolute inset-x-0 bottom-4 animate-drive">
-                <Truck className="h-12 w-12 text-lime-300" strokeWidth={1.6} />
+              <div className="absolute inset-x-0 bottom-[14px] animate-drive">
+                <Image src="/pickup-van.webp" alt="" width={640} height={381} unoptimized className="h-auto w-48" />
               </div>
             </div>
           </Tile>

@@ -43,7 +43,7 @@ function Track({ dark = false, reverse = false }: { dark?: boolean; reverse?: bo
 // Two crossing tapes listing everything WasteZero does
 export function Marquee() {
   return (
-    <section aria-label="What you can do with WasteZero" className="relative overflow-hidden py-16">
+    <section aria-label="What you can do with WasteZero" className="relative -mt-12 overflow-hidden pb-16 pt-16">
       <div aria-hidden="true" className="absolute inset-x-[-5%] top-1/2 -translate-y-1/2 rotate-[2.2deg] bg-ink py-3.5">
         <Track dark reverse />
       </div>

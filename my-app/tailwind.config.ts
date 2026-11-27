@@ -45,6 +45,19 @@ const config: Config = {
           900: "#27491F",
           950: "#10280C",
         },
+        // Muted grey-green used for the app sidebar
+        sage: {
+          50: "#F3F6F0",
+          100: "#E6ECDF",
+          200: "#D2DDC7",
+          300: "#BACBAB",
+          400: "#9DB28A",
+          500: "#829970",
+          600: "#56735C",
+          700: "#44614B",
+          800: "#37503F",
+          900: "#2B3F31",
+        },
         cream: "#F3F5EF",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
@@ -152,6 +165,10 @@ const config: Config = {
           "60%": { transform: "scale(1.08)", opacity: "1" },
           "100%": { transform: "scale(1)" },
         },
+        sway: {
+          "0%, 100%": { transform: "rotate(0deg) scale(1)" },
+          "50%": { transform: "rotate(2deg) scale(1.025)" },
+        },
         progress: {
           "0%": { transform: "scaleX(0)" },
           "40%": { transform: "scaleX(0.55)" },
@@ -172,6 +189,7 @@ const config: Config = {
         "pulse-ring": "pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite",
         "pop-in": "pop-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both",
         "spin-slow": "spin 28s linear infinite",
+        sway: "sway 8s ease-in-out infinite",
         progress: "progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) forwards",
       },
     },

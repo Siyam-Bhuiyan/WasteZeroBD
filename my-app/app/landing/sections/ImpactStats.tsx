@@ -78,9 +78,9 @@ export function ImpactStats() {
 
   return (
     <div ref={ref}>
-      <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-ink/15 ring-1 ring-ink/15 lg:grid-cols-4">
+      <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-ink/10 shadow-soft ring-1 ring-ink/10 lg:grid-cols-4">
         {items.map((item) => (
-          <div key={item.key} className="flex flex-col-reverse bg-lime-200 p-6 sm:p-8">
+          <div key={item.key} className="flex flex-col-reverse bg-white/70 p-6 backdrop-blur sm:p-8">
             <dt className="mt-2 text-sm font-semibold text-ink/65">{item.label}</dt>
             <dd className="font-display text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-6xl">
               {failed ? "–" : <CountUp value={Number(stats?.[item.key]) || 0} run={run} decimals={item.decimals} />}

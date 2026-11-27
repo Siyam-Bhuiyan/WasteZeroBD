@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -45,27 +46,13 @@ function Pending() {
 // Decorative illustration for the welcome card
 function HeroArt() {
   return (
-    <div className="pointer-events-none relative hidden h-[300px] w-[300px] shrink-0 xl:block" aria-hidden="true">
-      <div className="absolute inset-0 rounded-full border border-lime-700/20" />
-      <div className="absolute inset-9 animate-spin-slow rounded-full border border-dashed border-lime-600/40" />
-      <div className="absolute inset-0 animate-[spin_36s_linear_infinite]">
-        <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-300 shadow-[0_0_24px_6px_rgba(152,219,124,0.45)]" />
-      </div>
-      <div className="absolute inset-[92px] grid place-items-center rounded-full bg-gradient-to-br from-lime-400 to-lime-600 shadow-glow">
-        <Recycle className="h-12 w-12 text-white" strokeWidth={2.2} />
-      </div>
-      <div className="absolute -left-6 top-8 animate-float rounded-2xl bg-white px-3.5 py-2.5 text-ink shadow-lift">
+    <div className="pointer-events-none relative hidden shrink-0 xl:block" aria-hidden="true">
+      <Image src="/dash-collector.webp" alt="" width={643} height={700} unoptimized priority className="-mb-6 h-[340px] w-auto" />
+      <div className="absolute -left-20 top-6 animate-float rounded-2xl bg-white px-3.5 py-2.5 text-ink shadow-lift">
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Report verified</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-sm font-bold">
           <CheckCircle2 className="h-4 w-4 text-ink-700" /> +10 points
         </p>
-      </div>
-      <div className="absolute -right-4 bottom-12 animate-float rounded-2xl bg-lime-300 px-3.5 py-2.5 text-ink shadow-lift [animation-delay:-2s]">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/60">AI found</p>
-        <p className="mt-0.5 text-sm font-bold">Plastic · 2.5 kg</p>
-      </div>
-      <div className="absolute bottom-0 left-6 animate-float rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-soft ring-1 ring-lime-700/20 backdrop-blur [animation-delay:-4s]">
-        <MapPin className="mr-1 inline h-3.5 w-3.5 text-lime-700" /> Dhanmondi, Dhaka
       </div>
     </div>
   );

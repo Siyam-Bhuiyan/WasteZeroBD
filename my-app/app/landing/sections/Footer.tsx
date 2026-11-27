@@ -36,7 +36,7 @@ export function Footer() {
         <div className="absolute -bottom-40 -left-32 -z-10 h-[26rem] w-[26rem] animate-blob rounded-full bg-lime-300/10 blur-[120px] [animation-delay:-7s]" />
 
         <div className="mx-auto max-w-6xl">
-          <div className="reveal">
+          <div className="reveal grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div>
               <h2 className="text-5xl font-semibold leading-[0.98] tracking-[-0.04em] text-balance sm:text-6xl lg:text-[5.25rem]">
                 It all starts with{" "}
@@ -63,6 +63,14 @@ export function Footer() {
                 </Link>
               </div>
             </div>
+            <Image
+              src="/sapling-hands.webp"
+              alt=""
+              width={765}
+              height={900}
+              unoptimized
+              className="mx-auto w-56 animate-float-slow drop-shadow-[0_30px_50px_rgba(116,200,88,0.22)] [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,#000_78%,transparent),linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] sm:w-64 lg:-mb-10 lg:w-full"
+            />
           </div>
 
           <div className="mt-20 grid gap-10 border-t border-white/10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">

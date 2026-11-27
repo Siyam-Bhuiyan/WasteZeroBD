@@ -1,22 +1,19 @@
-import fs from "fs";
-import path from "path";
 import Image from "next/image";
 
-// Optional picture behind "How it works": save it in /public under one of these names
-const names = ["how-it-works.webp", "how-it-works.jpg", "how-it-works.jpeg", "how-it-works.png"];
-
+// Street scene behind the "How it works" heading, which sits in the picture's pale sky.
+// On phones it goes under the heading instead, so the people at both sides are not cropped off.
 export function HowItWorksBackdrop() {
-  const file = names.find((name) => fs.existsSync(path.join(process.cwd(), "public", name)));
-  if (!file) return null;
-
-  // The picture fades out at the top and bottom, and a light wash keeps the text readable
   return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,#000_14%,#000_86%,transparent)]"
-    >
-      <Image src={`/${file}`} alt="" fill sizes="100vw" className="object-cover" />
-      <div className="absolute inset-0 bg-cream/55" />
+    <div aria-hidden="true" className="mt-6 overflow-hidden rounded-3xl md:absolute md:inset-0 md:mt-0 md:rounded-none">
+      {/* unoptimized: the file is already small, and resizing it again would soften it */}
+      <Image
+        src="/green-streets.webp"
+        alt=""
+        width={1536}
+        height={1024}
+        unoptimized
+        className="h-auto w-full md:h-full md:object-cover md:object-bottom"
+      />
     </div>
   );
 }
