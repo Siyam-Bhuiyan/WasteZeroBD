@@ -1,3 +1,4 @@
+"use server";
 //utils/db/actions.ts
 import { db } from './dbConfig';
 import { Users,CertificateReviews,Reports, Rewards, CollectedWastes, Notifications, Transactions, Certificates } from './schema';

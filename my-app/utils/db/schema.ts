@@ -2,6 +2,15 @@
 import { integer, varchar, pgTable, serial, text, timestamp, jsonb, boolean, decimal, } from "drizzle-orm/pg-core";
 import {sql} from 'drizzle-orm'
 
+// Uploaded photos are stored in the database: the live host cannot write files to disk.
+export const Uploads = pgTable("uploads", {
+  name: varchar("name", { length: 80 }).primaryKey(),
+  userId: integer("user_id").notNull(),
+  contentType: varchar("content_type", { length: 32 }).notNull(),
+  data: text("data").notNull(), // base64
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const Certificates = pgTable('certificates', {
   id: serial("id").primaryKey(),
   businessId: integer("business_id").references(() => Users.id).notNull(), // Assuming businesses are part of Users

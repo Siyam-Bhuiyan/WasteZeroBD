@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Dropzone } from "@/components/app/Dropzone";
 import { analyzeWaste } from "@/utils/ai";
+import { uploadImage } from "@/utils/uploadImage";
 import {
   createUser,
   getUserByEmail,
@@ -237,12 +238,13 @@ export default function ReportPage() {
 
     setIsSubmitting(true);
     try {
+      const imageUrl = file ? await uploadImage(file, user.id) : undefined;
       const report = await createReport(
         user.id,
         newReport.location,
         newReport.type,
         newReport.amount,
-        preview ?? undefined,
+        imageUrl,
         "report",
         verificationResult ? JSON.stringify(verificationResult) : undefined
       );

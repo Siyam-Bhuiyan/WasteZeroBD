@@ -4,7 +4,7 @@ import { db } from "@/utils/db/dbConfig";
 import { Payment } from "@/utils/db/schema";
 
 const stripe = new Stripe(
-  'sk_test_51PMqS2GhvT5slJMQNAszBQF17cNHYnzWv1mmUWyVAQ2dEGlj7R541NWX27QiIwHuhLPNan0lGMdI9qwfN6jSKVw900OdOYnKDC',
+  process.env.STRIPE_SECRET_KEY!,
   {
     apiVersion: "2022-11-15" as any,
   }
