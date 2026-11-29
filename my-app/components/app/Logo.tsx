@@ -37,12 +37,12 @@ export function LogoMark({
 export function Wordmark({ className, light = false }: { className?: string; light?: boolean }) {
   return (
     <span className={cn("flex flex-col leading-none", className)}>
-      <span className={cn("font-display text-[17px] font-bold tracking-tight", light ? "text-white" : "text-ink")}>
+      <span className={cn("font-display text-[1.0625rem] font-bold tracking-tight", light ? "text-white" : "text-ink")}>
         Waste<span className={light ? "text-lime-300" : "text-lime-600"}>Zero</span>
       </span>
       <span
         className={cn(
-          "mt-1 text-[10px] font-semibold uppercase tracking-[0.22em]",
+          "mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.22em]",
           light ? "text-white/55" : "text-ink-400"
         )}
       >

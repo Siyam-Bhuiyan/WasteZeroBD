@@ -78,7 +78,7 @@ export function ImpactStats() {
 
   return (
     <div ref={ref}>
-      <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-ink/10 shadow-soft ring-1 ring-ink/10 lg:grid-cols-4">
+      <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-ink/10 shadow-soft ring-1 ring-ink/10 lg:grid-cols-4">
         {items.map((item) => (
           <div key={item.key} className="flex flex-col-reverse bg-white/70 p-6 backdrop-blur sm:p-8">
             <dt className="mt-2 text-sm font-semibold text-ink/65">{item.label}</dt>
@@ -89,7 +89,7 @@ export function ImpactStats() {
         ))}
       </dl>
       {!failed && (
-        <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-ink/70">
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-ink/70">
           <span className="flex items-center gap-2">
             <Leaf className="h-4 w-4" />≈ <CountUp value={stats?.co2Kg ?? 0} run={run} decimals={1} /> kg of CO₂ kept out of the air
           </span>

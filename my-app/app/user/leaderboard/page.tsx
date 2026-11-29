@@ -92,7 +92,7 @@ export default function LeaderboardPage() {
       />
 
       {loading ? (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21.25rem]">
           <div className="space-y-6">
             <div className="skeleton h-80 rounded-4xl" />
             <div className="skeleton h-72 rounded-3xl" />
@@ -111,7 +111,7 @@ export default function LeaderboardPage() {
           }
         />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21.25rem]">
           <div className="space-y-6">
             {/* Podium */}
             <section className="relative isolate overflow-hidden rounded-4xl bg-gradient-to-br from-lime-200 via-lime-100 to-lime-50 px-4 pb-0 pt-8 text-ink sm:px-8">
@@ -154,11 +154,11 @@ export default function LeaderboardPage() {
                       <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-ink-500">
                         <Medal className="h-3 w-3" />
                         {getTopPlayerBadge(place)}
-                        {mine && <span className="ml-1 rounded-full bg-lime-300 px-1.5 text-[10px] font-bold text-ink">You</span>}
+                        {mine && <span className="ml-1 rounded-full bg-lime-300 px-1.5 text-[0.625rem] font-bold text-ink">You</span>}
                       </p>
                       <div className={cn("mt-4 flex w-full flex-col items-center justify-start rounded-t-3xl pt-4 ring-1 ring-lime-700/20", block)}>
                         <p className="font-display text-2xl font-semibold tabular-nums">{r.points.toLocaleString()}</p>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-500">points</p>
+                        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink-500">points</p>
                       </div>
                     </div>
                   );
@@ -169,7 +169,7 @@ export default function LeaderboardPage() {
             {/* Everyone else */}
             {rest.length > 0 && (
               <section className="surface overflow-hidden">
-                <div className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-ink-900/[0.06] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400 sm:px-6">
+                <div className="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-center gap-4 border-b border-ink-900/[0.06] px-5 py-3 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-400 sm:px-6">
                   <span>Rank</span>
                   <span>Champion</span>
                   <span className="hidden sm:block">Level</span>
@@ -200,7 +200,7 @@ export default function LeaderboardPage() {
                             {initials(reward.userName)}
                           </span>
                           <span className="truncate text-sm font-semibold">{reward.userName}</span>
-                          {mine && <span className="chip bg-lime-600 px-2 py-0.5 text-[10px] text-white">You</span>}
+                          {mine && <span className="chip bg-lime-600 px-2 py-0.5 text-[0.625rem] text-white">You</span>}
                         </span>
                         <span className="chip hidden bg-lime-100 text-ink sm:inline-flex">Level {reward.level}</span>
                         <span className="flex items-center justify-end gap-1.5 text-sm font-bold tabular-nums">
@@ -254,7 +254,7 @@ export default function LeaderboardPage() {
               )}
 
               <div className="mt-6 space-y-2 border-t border-ink-900/[0.06] pt-5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400">Climb faster</p>
+                <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-400">Climb faster</p>
                 <Link href="/user/report" className="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-ink-50">
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-600 text-white">
                     <Camera className="h-4 w-4" />

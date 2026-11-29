@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function UserLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={`app ${fontVariables}`}>
       <body>
         <AppShell>{children}</AppShell>
       </body>

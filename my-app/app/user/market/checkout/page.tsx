@@ -86,7 +86,7 @@ const CheckoutForm = () => {
         ))}
       </ol>
 
-      <form onSubmit={handleCheckout} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <form onSubmit={handleCheckout} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
         <section className="surface p-6 sm:p-8">
           <h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
             <MapPin className="h-5 w-5 text-ink-700" /> Delivery details

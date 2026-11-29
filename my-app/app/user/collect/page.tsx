@@ -254,7 +254,7 @@ export default function CollectPage() {
             ].map((s) => (
               <div key={s.label} className="surface px-4 py-3 text-center">
                 <p className="font-display text-xl font-semibold tabular-nums">{loading ? "–" : s.value}</p>
-                <p className={cn("chip mt-1 px-2 py-0.5 text-[11px]", s.className)}>{s.label}</p>
+                <p className={cn("chip mt-1 px-2 py-0.5 text-[0.6875rem]", s.className)}>{s.label}</p>
               </div>
             ))}
           </div>
@@ -264,7 +264,7 @@ export default function CollectPage() {
       {/* Search and filters */}
       <div className="surface mb-6 flex flex-col gap-3 p-3 md:flex-row md:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-ink-400" />
           <Input
             type="text"
             placeholder="Search by area..."
@@ -332,7 +332,7 @@ export default function CollectPage() {
                 </span>
               </div>
 
-              <h3 className="mt-4 flex items-start gap-2 font-sans text-[15px] font-semibold leading-snug text-ink">
+              <h3 className="mt-4 flex items-start gap-2 font-sans text-[0.9375rem] font-semibold leading-snug text-ink">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-700" />
                 <span className="line-clamp-2">{task.location}</span>
               </h3>

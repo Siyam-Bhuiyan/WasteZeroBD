@@ -102,7 +102,7 @@ const CertificateQuestions: React.FC = () => {
                 {question.id}
               </span>
               <div className="flex-1">
-                <label htmlFor={`q${question.id}`} className="block text-[15px] font-semibold leading-snug text-ink">
+                <label htmlFor={`q${question.id}`} className="block text-[0.9375rem] font-semibold leading-snug text-ink">
                   <span className="sr-only">Question {question.id}: </span>
                   {question.text}
                 </label>

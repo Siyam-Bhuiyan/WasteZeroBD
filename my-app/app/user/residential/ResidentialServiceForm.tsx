@@ -93,7 +93,7 @@ export default function ResidentialServiceForm() {
       <div>
         <label htmlFor="service-location" className="field-label">Location</label>
         <div className="relative">
-          <MapPin className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
+          <MapPin className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-ink-400" />
           <input
             id="service-location"
             type="text"
@@ -134,7 +134,7 @@ export default function ResidentialServiceForm() {
               <ImagePlus className="h-6 w-6 text-ink-700" />
             )}
             <span className="mt-2 text-sm font-semibold text-ink">{uploading ? 'Uploading...' : 'Upload File'}</span>
-            <span className="mt-0.5 text-[11px] text-ink-400">JPG, PNG · 5 MB</span>
+            <span className="mt-0.5 text-[0.6875rem] text-ink-400">JPG, PNG · 5 MB</span>
             <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
           </label>
         </div>

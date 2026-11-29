@@ -183,6 +183,28 @@
   transform: none;
 }
 
+/* Landing page on any screen: the side gutters and content width are shared by all sections */
+.landing-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 120rem;
+}
+
+.landing-gutter {
+  padding-inline: clamp(1.25rem, 4vw, 8rem);
+}
+
+/* Same content edges, inside the panels that already sit 0.75rem from the screen edge */
+.landing-gutter-panel {
+  padding-inline: clamp(1.25rem, 4vw - 0.75rem, 7.25rem);
+}
+
+/* Large monitors: text and spacing grow with the screen (limited by its height too) */
+html.landing,
+html.app {
+  font-size: clamp(100%, min(0.6vw + 7px, 1.85vh), 175%);
+}
+
 /* Marquee pauses while hovered */
 .marquee-track:hover {
   animation-play-state: paused;

@@ -25,7 +25,7 @@ export default function ResidentialPage() {
         description="Professional and eco-conscious waste collection for your home. We confirm your booking within 24 hours."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_23.75rem]">
         <section className="surface p-6 sm:p-8">
           <ResidentialServiceForm />
         </section>
@@ -37,9 +37,9 @@ export default function ResidentialPage() {
             <ol className="mt-5 space-y-4">
               {steps.map(({ icon: Icon, title, text }, i) => (
                 <li key={title} className="relative flex gap-3">
-                  {i < steps.length - 1 && <span className="absolute left-[19px] top-10 h-[calc(100%-1.25rem)] w-px bg-lime-700/20" />}
+                  {i < steps.length - 1 && <span className="absolute left-[1.1875rem] top-10 h-[calc(100%-1.25rem)] w-px bg-lime-700/20" />}
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-lime-600 text-white ring-1 ring-lime-700/20">
-                    <Icon className="h-[18px] w-[18px]" />
+                    <Icon className="h-[1.125rem] w-[1.125rem]" />
                   </span>
                   <div>
                     <p className="text-sm font-semibold">{title}</p>
@@ -56,7 +56,7 @@ export default function ResidentialPage() {
 
           <div className="surface p-6">
             <h3 className="flex items-center gap-2 font-display text-base font-semibold">
-              <Clock className="h-[18px] w-[18px] text-ink-700" /> Service Hours
+              <Clock className="h-[1.125rem] w-[1.125rem] text-ink-700" /> Service Hours
             </h3>
             <dl className="mt-4 space-y-2.5 text-sm">
               {hours.map(({ day, time }) => (
@@ -70,7 +70,7 @@ export default function ResidentialPage() {
 
           <div className="surface p-6">
             <h3 className="flex items-center gap-2 font-display text-base font-semibold">
-              <MapPin className="h-[18px] w-[18px] text-ink-700" /> Coverage Areas
+              <MapPin className="h-[1.125rem] w-[1.125rem] text-ink-700" /> Coverage Areas
             </h3>
             <div className="mt-4 flex flex-wrap gap-2">
               {["Dhanmondi", "Mohammadpur"].map((area) => (

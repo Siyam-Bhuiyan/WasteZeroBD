@@ -25,7 +25,7 @@ const enableAnimations = `document.documentElement.classList.add("js");setTimeou
 
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fontVariables} ${serif.variable} scroll-smooth`} suppressHydrationWarning>
+    <html lang="en" className={`landing ${fontVariables} ${serif.variable} scroll-smooth`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: enableAnimations }} />
       </head>

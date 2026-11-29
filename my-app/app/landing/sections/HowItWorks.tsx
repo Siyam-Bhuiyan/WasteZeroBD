@@ -1,6 +1,6 @@
+import Image from "next/image";
 import { Camera, Check, Clock, Coins, MapPin, Recycle, Sparkles, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { HowItWorksBackdrop } from "./HowItWorksBackdrop";
 import { Accent, SectionHeading } from "./ui";
 
 function ReportVisual() {
@@ -36,7 +36,7 @@ function StatusVisual() {
           <span className={cn("grid h-8 w-8 place-items-center rounded-full ring-4 ring-ink-50", className)}>
             <Icon className="h-4 w-4" strokeWidth={2.5} />
           </span>
-          <span className="text-[11px] font-semibold text-ink-600">{label}</span>
+          <span className="text-[0.6875rem] font-semibold text-ink-600">{label}</span>
         </div>
       ))}
     </div>
@@ -48,7 +48,7 @@ function PointsVisual() {
   return (
     <div className="flex items-end justify-between gap-4">
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400">This week</p>
+        <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-ink-400">This week</p>
         <p className="font-display text-3xl font-semibold tracking-tight">
           +120 <span className="text-base text-ink-400">pts</span>
         </p>
@@ -68,44 +68,45 @@ const steps = [
     icon: Camera,
     title: "Snap and report",
     visual: <ReportVisual />,
+    art: { src: "/how-report.webp", alt: "A volunteer photographing a pile of plastic bottles", width: 1061, height: 861 },
   },
   {
     n: "02",
     icon: Truck,
     title: "Someone collects it",
     visual: <StatusVisual />,
+    art: { src: "/how-collect.webp", alt: "A collector loading garbage bags onto a cart", width: 1200, height: 801 },
   },
   {
     n: "03",
     icon: Coins,
     title: "Everyone earns",
     visual: <PointsVisual />,
+    art: { src: "/how-earn.webp", alt: "A volunteer and a collector celebrating reward coins", width: 1109, height: 1022 },
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how" className="px-5 pb-20 pt-24 sm:px-8 lg:pb-28">
-      <div className="mx-auto max-w-6xl">
-        {/* The picture is never wider than the cards, and never taller than the screen */}
-        <div className="relative w-full md:aspect-[3/2] md:max-h-[max(28rem,calc(100svh-7rem))] md:overflow-hidden md:rounded-4xl md:shadow-soft">
-          <div className="md:absolute md:inset-x-0 md:top-0 md:z-10 md:px-8 md:pt-10">
-            <SectionHeading
-              eyebrow="How it works"
-              title={
-                <>
-                  From litter to <Accent>reward</Accent> in three steps.
-                </>
-              }
-            />
-          </div>
-          <HowItWorksBackdrop />
-        </div>
+    <section id="how" className="landing-gutter pb-20 pt-24 lg:pb-28">
+      <div className="landing-wrap">
+        <SectionHeading
+          className="xl:max-w-none"
+          eyebrow="How it works"
+          title={
+            <>
+              From litter to <Accent>reward</Accent> in three steps.
+            </>
+          }
+        />
 
-        <ol className="mt-6 grid gap-5 md:grid-cols-3">
+        {/* Each step has its own picture standing on its card */}
+        <ol className="mt-10 grid gap-8 lg:grid-cols-3 lg:gap-5">
           {steps.map((step, i) => (
-            <li key={step.n} className="reveal" style={{ "--reveal-delay": `${i * 120}ms` } as React.CSSProperties}>
-              <div className="surface group flex h-full flex-col p-7 transition duration-500 hover:-translate-y-1 hover:shadow-lift">
+            <li key={step.n} className="reveal flex flex-col gap-3" style={{ "--reveal-delay": `${i * 120}ms` } as React.CSSProperties}>
+              {/* unoptimized: the pictures are already small, and resizing them again would soften them */}
+              <Image {...step.art} unoptimized className="h-[min(34svh,18rem)] w-full object-contain object-bottom" />
+              <div className="surface group flex flex-1 flex-col p-7 transition duration-500 hover:-translate-y-1 hover:shadow-lift">
                 <div className="flex items-center justify-between">
                   <span className="grid h-12 w-12 place-items-center rounded-2xl bg-lime-600 text-white transition duration-500 group-hover:rotate-[-8deg]">
                     <step.icon className="h-5 w-5" />

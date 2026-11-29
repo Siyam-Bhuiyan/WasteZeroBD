@@ -316,7 +316,7 @@ export default function ReportPage() {
         description="Snap a photo, let AI identify it, pin the spot and submit. Collectors nearby will pick it up."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <Step n={1} title="Add a photo" description="A clear, close photo helps the AI identify the waste." done={verified}>
             <Dropzone id="waste-image" onChange={handleFileChange} preview={preview} onClear={clearPhoto} />
@@ -387,7 +387,7 @@ export default function ReportPage() {
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <MapPin className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
+                <MapPin className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-ink-400" />
                 <input
                   type="text"
                   id="location"

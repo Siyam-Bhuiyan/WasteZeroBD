@@ -212,7 +212,7 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_21.25rem]">
         {/* Details */}
         <section className="surface p-6 sm:p-8">
           <div className="mb-6 flex items-center justify-between gap-4">
@@ -315,7 +315,7 @@ export default function ProfilePage() {
               ].map(({ href, icon: Icon, label, className }) => (
                 <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-ink-50">
                   <span className={`grid h-10 w-10 place-items-center rounded-xl ${className}`}>
-                    <Icon className="h-[18px] w-[18px]" />
+                    <Icon className="h-[1.125rem] w-[1.125rem]" />
                   </span>
                   <span className="flex-1 text-sm font-semibold">{label}</span>
                   <ChevronRight className="h-4 w-4 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-ink" />

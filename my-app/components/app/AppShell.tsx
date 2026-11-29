@@ -44,11 +44,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div
         className={cn(
           "flex min-h-screen flex-col transition-[padding] duration-300 ease-out",
-          collapsed ? "lg:pl-[100px]" : "lg:pl-[280px]"
+          collapsed ? "lg:pl-[6.25rem]" : "lg:pl-[17.5rem]"
         )}
       >
         <Header onMenuClick={() => setMobileOpen(true)} totalEarnings={0} />
-        <main className="page-enter mx-auto w-full max-w-[1400px] flex-1 px-4 pb-24 pt-1 sm:px-6 lg:px-10">
+        <main className="page-enter mx-auto w-full max-w-[120rem] flex-1 px-4 pb-24 pt-1 sm:px-6 lg:px-[clamp(2.5rem,2.5vw,6rem)]">
           {children}
         </main>
       </div>

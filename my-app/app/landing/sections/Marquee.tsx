@@ -17,10 +17,10 @@ function Track({ dark = false, reverse = false }: { dark?: boolean; reverse?: bo
   return (
     <div
       className={cn("marquee-track flex w-max animate-marquee", reverse && "[animation-direction:reverse]")}
-      style={{ animationDuration: "90s" }}
+      style={{ animationDuration: "180s" }}
     >
-      {[0, 1].map((copy) => (
-        <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 items-center">
+      {[0, 1, 2, 3].map((copy) => (
+        <ul key={copy} aria-hidden={copy > 0 || undefined} className="flex shrink-0 items-center">
           {items.map(({ icon: Icon, label }) => (
             <li
               key={label}

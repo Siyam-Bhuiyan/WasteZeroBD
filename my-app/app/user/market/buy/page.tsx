@@ -126,7 +126,7 @@ const BuyWaste = () => {
       {/* Search and categories */}
       <div className="surface mb-6 flex flex-col gap-3 p-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-ink-400" />
           <input
             type="text"
             placeholder="Search waste products..."
@@ -153,7 +153,7 @@ const BuyWaste = () => {
       </div>
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="surface overflow-hidden">
               <div className="skeleton aspect-[4/3] rounded-none" />
@@ -179,7 +179,7 @@ const BuyWaste = () => {
           }
         />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {filteredProducts.map((product) => (
             <article
               key={product.id}
@@ -206,7 +206,7 @@ const BuyWaste = () => {
                 <h3 className="line-clamp-1 font-display text-lg font-semibold tracking-tight">{product.title}</h3>
                 <p className="mt-1 line-clamp-2 text-sm text-ink-500">{product.description}</p>
                 <div className="mt-4 flex items-center gap-2 text-xs text-ink-500">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime-600 text-[10px] font-bold text-white">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime-600 text-[0.625rem] font-bold text-white">
                     {initials(product.seller)}
                   </span>
                   <span className="truncate font-semibold text-ink-700">{product.seller}</span>

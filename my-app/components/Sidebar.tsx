@@ -76,15 +76,16 @@ function NavLink({ item, pathname, collapsed }: { item: Item; pathname: string; 
       title={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex items-center gap-3 rounded-2xl py-2.5 text-[14px] font-medium transition duration-200",
+        "group relative flex items-center gap-3 rounded-2xl py-[clamp(0.25rem,0.75vh,0.625rem)] text-[0.875rem] font-medium transition duration-200",
         collapsed ? "justify-center px-0" : "px-3",
-        active ? "bg-white text-sage-900 shadow-sm" : "text-white/85 hover:bg-white/10 hover:text-white"
+        active ? "bg-white text-lime-900 shadow-sm" : "text-white hover:bg-white/15"
       )}
     >
       <Icon
+        strokeWidth={2.3}
         className={cn(
-          "h-[18px] w-[18px] shrink-0 transition",
-          active ? "text-lime-600" : "text-lime-200"
+          "h-5 w-5 shrink-0 transition duration-200 group-hover:scale-110",
+          active ? "text-ink-900" : "text-white/90 group-hover:text-white"
         )}
       />
       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -104,11 +105,7 @@ function Panel({
   const pathname = usePathname();
   return (
     <>
-      {/* soft glow */}
-      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-lime-300/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-lime-300/10 blur-3xl" />
-
-      <div className={cn("relative flex h-[72px] shrink-0 items-center", collapsed ? "justify-center" : "justify-between pl-5 pr-3")}>
+      <div className={cn("relative flex h-[min(4.5rem,9vh)] shrink-0 items-center", collapsed ? "justify-center" : "justify-between pl-5 pr-3")}>
         <Link href="/user" className="flex items-center gap-3" title="WasteZero home">
           <LogoMark className="bg-white text-lime-700" />
           {!collapsed && <Wordmark light />}
@@ -120,7 +117,7 @@ function Panel({
             title="Collapse sidebar"
             className="grid h-9 w-9 place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white"
           >
-            <PanelLeftClose className="h-[18px] w-[18px]" />
+            <PanelLeftClose className="h-[1.125rem] w-[1.125rem]" />
           </button>
         )}
         {onClose && (
@@ -142,17 +139,17 @@ function Panel({
           title="Expand sidebar"
           className="relative mx-auto mb-2 grid h-9 w-9 place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white"
         >
-          <PanelLeftOpen className="h-[18px] w-[18px]" />
+          <PanelLeftOpen className="h-[1.125rem] w-[1.125rem]" />
         </button>
       )}
 
       <nav className={cn("relative flex-1 overflow-y-auto pb-4 scrollbar-none", collapsed ? "px-3" : "px-4")}>
         {groups.map((group, i) => (
-          <div key={group.label} className="mt-3 first:mt-0">
+          <div key={group.label} className="mt-[clamp(0.25rem,1.2vh,0.75rem)] first:mt-0">
             {collapsed ? (
               i > 0 && <div className="mx-auto my-3 h-px w-6 bg-white/15" />
             ) : (
-              <p className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">{group.label}</p>
+              <p className="px-3 pb-1 pt-[clamp(0.125rem,0.75vh,0.5rem)] text-[0.625rem] font-bold uppercase tracking-[0.2em] text-white/75">{group.label}</p>
             )}
             <div className="space-y-0.5">
               {group.items.map((item) => (
@@ -163,22 +160,22 @@ function Panel({
         ))}
 
         {!collapsed && (
-          <div className="relative mt-6 overflow-hidden rounded-3xl bg-white/10 p-4 text-white ring-1 ring-white/15">
+          <div className="relative mt-4 overflow-hidden rounded-3xl bg-white/10 p-4 text-white ring-1 ring-white/15 [@media(max-height:900px)]:hidden">
             <Sprout className="absolute -right-3 -top-2 h-20 w-20 rotate-12 text-white/10" />
-            <p className="font-display text-[15px] font-semibold leading-snug">Spotted litter nearby?</p>
-            <p className="mt-1 text-xs leading-relaxed text-white/75">Report it in under a minute and earn 10 points.</p>
+            <p className="font-display text-[0.9375rem] font-semibold leading-snug">Spotted litter nearby?</p>
+            <p className="mt-1 text-xs leading-relaxed text-white/90">Report it in under a minute and earn 10 points.</p>
             <Link
               href="/user/report"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-sage-900 transition hover:gap-2.5"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#DBFF5C] px-3.5 py-2 text-xs font-bold text-lime-900 transition hover:gap-2.5"
             >
               Report now <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         )}
 
-        <div className="mt-5 border-t border-white/15 pt-4">
+        <div className="mt-[clamp(0.5rem,2vh,1.25rem)] border-t border-white/15 pt-[clamp(0.5rem,1.6vh,1rem)]">
           {!collapsed && (
-            <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">Account</p>
+            <p className="px-3 pb-1.5 text-[0.625rem] font-bold uppercase tracking-[0.2em] text-white/75">Account</p>
           )}
           <div className="space-y-0.5">
             {account.map((item) => (
@@ -203,8 +200,8 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }: Si
     <>
       <aside
         className={cn(
-          "fixed inset-y-3 left-3 z-40 hidden flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-sage-700 to-sage-800 text-white shadow-soft transition-[width] duration-300 ease-out lg:flex",
-          collapsed ? "w-[76px]" : "w-[256px]"
+          "fixed inset-y-3 left-3 z-40 hidden flex-col overflow-hidden rounded-[1.75rem] bg-lime-700 text-white shadow-soft transition-[width] duration-300 ease-out lg:flex",
+          collapsed ? "w-[4.75rem]" : "w-[16rem]"
         )}
       >
         <Panel collapsed={collapsed} onToggle={onToggle} />
@@ -213,7 +210,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onClose }: Si
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-in fade-in-0" onClick={onClose} />
-          <aside className="absolute inset-y-2 left-2 flex w-[min(290px,calc(100vw-1rem))] flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-sage-700 to-sage-800 text-white shadow-lift animate-in slide-in-from-left duration-300">
+          <aside className="absolute inset-y-2 left-2 flex w-[min(290px,calc(100vw-1rem))] flex-col overflow-hidden rounded-[1.75rem] bg-lime-700 text-white shadow-lift animate-in slide-in-from-left duration-300">
             <Panel collapsed={false} onClose={onClose} />
           </aside>
         </div>

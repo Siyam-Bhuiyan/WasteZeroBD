@@ -78,7 +78,7 @@ function Column({ items, duration, className }: { items: Testimonial[]; duration
         {[0, 1].map((copy) =>
           items.map((t) => (
             <figure key={`${copy}-${t.username}`} aria-hidden={copy === 1 || undefined} className="surface p-6">
-              <blockquote className="text-[15px] leading-relaxed text-ink-700">“{t.text}”</blockquote>
+              <blockquote className="text-[0.9375rem] leading-relaxed text-ink-700">“{t.text}”</blockquote>
               <figcaption className="mt-5 flex items-center gap-3">
                 <Image src={t.avatar} alt="" width={44} height={44} sizes="44px" className="h-11 w-11 rounded-full bg-ink-50 object-cover" />
                 <div className="min-w-0">
@@ -96,8 +96,8 @@ function Column({ items, duration, className }: { items: Testimonial[]; duration
 
 export function Testimonials() {
   return (
-    <section id="voices" className="scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section id="voices" className="landing-gutter scroll-mt-24 py-20 lg:py-28">
+      <div className="landing-wrap">
         <SectionHeading
           eyebrow="Community voices"
           title={

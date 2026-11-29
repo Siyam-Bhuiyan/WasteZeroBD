@@ -1,25 +1,13 @@
 import Image from "next/image";
 import { ImpactStats } from "./ImpactStats";
 
-// The panel colour is the picture's sky, so the park scene blends into it
 export function Impact() {
   return (
     <section id="impact" className="scroll-mt-24 px-3">
-      <div className="relative isolate mx-auto max-w-[1536px] overflow-hidden rounded-[2.5rem] bg-[#E2F8E2] px-5 pb-36 pt-20 sm:pb-[min(30vw,28rem)] text-ink sm:px-8 lg:pt-28">
-        {/* The panel is never wider than the picture, so it is never stretched */}
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10">
-          <Image
-            src="/impact-park.webp"
-            alt=""
-            width={1536}
-            height={1024}
-            unoptimized
-            className="h-auto w-full"
-          />
-        </div>
-        <div className="mx-auto max-w-6xl">
+      <div className="landing-gutter-panel overflow-hidden rounded-[2.5rem] bg-[#E2F8E2] pb-8 pt-20 text-ink">
+        <div className="landing-wrap">
           <div className="reveal max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-lime-600 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+            <span className="inline-flex items-center gap-2 rounded-full bg-lime-600 px-3 py-1.5 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-white">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inset-0 animate-ping rounded-full bg-lime-300" />
                 <span className="relative h-2 w-2 rounded-full bg-lime-300" />
@@ -33,6 +21,11 @@ export function Impact() {
           </div>
           <div className="reveal">
             <ImpactStats />
+          </div>
+          {/* On wide screens the figures rise beside the line under the numbers */}
+          <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row sm:items-end sm:justify-between 2xl:-mt-6">
+            <Image src="/impact-planting.webp" alt="Three volunteers planting a sapling" width={1200} height={630} unoptimized className="reveal h-auto w-full sm:w-[52%] lg:w-[34%]" />
+            <Image src="/impact-sorting.webp" alt="Two volunteers sorting waste into three bins" width={1200} height={827} unoptimized className="reveal h-auto w-full sm:w-[42%] lg:w-[26%]" />
           </div>
         </div>
       </div>

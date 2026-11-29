@@ -310,7 +310,7 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
 
     return (
         <header className="sticky top-0 z-30 bg-cream/80 backdrop-blur-xl">
-            <div className="mx-auto flex h-[76px] w-full max-w-[1400px] items-center gap-3 px-4 sm:px-6 lg:px-10">
+            <div className="mx-auto flex h-[4.75rem] w-full max-w-[120rem] items-center gap-3 px-4 sm:px-6 lg:px-[clamp(2.5rem,2.5vw,6rem)]">
                 <Button
                     variant="outline"
                     size="icon"
@@ -321,7 +321,7 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
                     <Menu className="h-5 w-5" />
                 </Button>
                 <Link href="/user" className="flex items-center gap-2.5 lg:hidden">
-                    <LogoMark tone="ink" className="h-8 w-8 rounded-[10px]" />
+                    <LogoMark tone="ink" className="h-8 w-8 rounded-[0.625rem]" />
                     <span className="hidden font-display text-lg font-bold tracking-tight sm:block">
                         Waste<span className="text-ink-700">Zero</span>
                     </span>
@@ -352,9 +352,9 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" size="icon" className="relative shrink-0" aria-label="Notifications">
-                                <Bell className="h-[18px] w-[18px]" />
+                                <Bell className="h-[1.125rem] w-[1.125rem]" />
                                 {notification.length > 0 && (
-                                    <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-cream">
+                                    <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[0.625rem] font-bold text-white ring-2 ring-cream">
                                         {notification.length}
                                     </span>
                                 )}
@@ -362,7 +362,7 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-2rem))] p-2">
                             <div className="flex items-center justify-between px-2 pb-2 pt-1">
-                                <p className="font-display text-[15px] font-semibold">Notifications</p>
+                                <p className="font-display text-[0.9375rem] font-semibold">Notifications</p>
                                 {notification.length > 0 && (
                                     <span className="chip bg-lime-100 text-ink-700">{notification.length} new</span>
                                 )}
@@ -411,7 +411,7 @@ export default function Header({ onMenuClick, totalEarnings }: HeaderProps) {
                             <DropdownMenuTrigger asChild>
                                 <button className="flex shrink-0 items-center gap-2 rounded-full bg-white p-1 pr-2.5 shadow-sm ring-1 ring-ink-900/10 transition hover:ring-ink-900/20 md:pr-3.5">
                                     <Avatar src={userInfo?.profileImage} name={displayName} className="h-8 w-8 rounded-full text-xs" />
-                                    <span className="hidden max-w-[140px] truncate text-sm font-semibold text-ink md:block">
+                                    <span className="hidden max-w-[8.75rem] truncate text-sm font-semibold text-ink md:block">
                                         {displayName}
                                     </span>
                                     <ChevronDown className="h-4 w-4 text-ink-400" />

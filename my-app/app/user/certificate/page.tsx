@@ -91,7 +91,7 @@ export default function CertificatePage() {
   const tier = tiers.find((t) => t.name === certificateType) ?? tiers[0];
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
       <section className="surface relative overflow-hidden p-8 text-center sm:p-10">
         <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-lime-100/80 to-transparent" />
         <div className="relative mx-auto grid h-28 w-28 place-items-center">

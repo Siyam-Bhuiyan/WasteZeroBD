@@ -121,7 +121,7 @@ const SellWaste = () => {
         description="List sorted recyclables in under a minute. Buyers see your listing straight away."
       />
 
-      <form onSubmit={handleSubmit} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <form onSubmit={handleSubmit} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
         <section className="surface space-y-5 p-6 sm:p-8">
           <div>
             <label htmlFor="title" className="field-label">Title *</label>
@@ -169,7 +169,7 @@ const SellWaste = () => {
             <div>
               <label htmlFor="sell-location" className="field-label">Location *</label>
               <div className="relative">
-                <MapPin className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400" />
+                <MapPin className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-ink-400" />
                 <input
                   id="sell-location"
                   type="text"
@@ -248,7 +248,7 @@ const SellWaste = () => {
 
         {/* Live preview and submit */}
         <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-400">Preview</p>
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-ink-400">Preview</p>
           <article className="surface overflow-hidden">
             <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-ink-50 text-ink-300">
               {uploadedFiles[0] ? (

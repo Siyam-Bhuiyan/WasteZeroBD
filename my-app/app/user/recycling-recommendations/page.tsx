@@ -245,7 +245,7 @@ export default function RecyclingRecommendationsPage() {
             <History />
             {showHistory ? "Hide History" : "Show History"}
             {history.length > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-lime-600 px-1 text-[10px] font-bold text-white">{history.length}</span>
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-lime-600 px-1 text-[0.625rem] font-bold text-white">{history.length}</span>
             )}
           </Button>
         }

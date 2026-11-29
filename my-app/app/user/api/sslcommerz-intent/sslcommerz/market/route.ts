@@ -9,7 +9,8 @@ export async function POST(req: Request) {
   try {
     const { amount, tran_id, userEmail, userName, type } = await req.json();
     const transactionId = tran_id || `TRAN_${Date.now()}`;
-    const base_url = sslcommerzConfig.base_url || "http://localhost:3000";
+    // Return to whichever address the site is running on (localhost or the live one)
+    const { origin } = new URL(req.url);
 
     const data = {
       store_id: sslcommerzConfig.store_id,
@@ -17,9 +18,9 @@ export async function POST(req: Request) {
       total_amount: amount,
       currency: "BDT",
       tran_id: transactionId,
-      success_url: `http://localhost:3000/user/market/success`,
-      fail_url: `${base_url}/fail`,
-      cancel_url: `${base_url}/cancel`,
+      success_url: `${origin}/user/market/success`,
+      fail_url: `${origin}/user/market/cart`,
+      cancel_url: `${origin}/user/market/cart`,
       cus_name: userName,
       cus_email: userEmail,
       shipping_method:"NO",

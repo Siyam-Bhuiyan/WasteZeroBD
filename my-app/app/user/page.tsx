@@ -43,17 +43,14 @@ function Pending() {
   return <span className="skeleton inline-block h-8 w-24 align-middle" />;
 }
 
-// Decorative illustration for the welcome card
+// The clean-up scene: below the text on small screens, along the bottom right on wide ones
 function HeroArt() {
   return (
-    <div className="pointer-events-none relative hidden shrink-0 xl:block" aria-hidden="true">
-      <Image src="/dash-collector.webp" alt="" width={643} height={700} unoptimized priority className="-mb-6 h-[340px] w-auto" />
-      <div className="absolute -left-20 top-6 animate-float rounded-2xl bg-white px-3.5 py-2.5 text-ink shadow-lift">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">Report verified</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-sm font-bold">
-          <CheckCircle2 className="h-4 w-4 text-ink-700" /> +10 points
-        </p>
-      </div>
+    <div
+      className="pointer-events-none -mx-7 -mb-9 mt-6 sm:-mx-10 sm:-mb-12 xl:absolute xl:bottom-0 xl:right-0 xl:m-0 xl:w-[56%] 2xl:w-[60%]"
+      aria-hidden="true"
+    >
+      <Image src="/dash-scene.webp" alt="" width={1532} height={730} unoptimized priority className="h-auto w-full xl:[mask-image:linear-gradient(to_right,transparent,black_7%)]" />
     </div>
   );
 }
@@ -78,40 +75,42 @@ export default function Home() {
   return (
     <div className="space-y-8 pt-2">
       {/* Welcome */}
-      <section className="relative isolate overflow-hidden rounded-4xl bg-gradient-to-br from-lime-200 via-lime-100 to-lime-50 px-7 py-9 text-ink sm:px-10 sm:py-12">
-        <div className="absolute inset-0 -z-10 bg-grid mask-radial opacity-70" />
+      <section className="relative isolate overflow-hidden rounded-4xl bg-gradient-to-br from-lime-200 via-lime-100 to-lime-50 px-7 py-9 text-ink sm:px-10 sm:py-12 xl:flex xl:min-h-[30rem] xl:items-center">
         <div className="absolute -right-24 -top-28 -z-10 h-80 w-80 animate-blob rounded-full bg-lime-300/25 blur-3xl" />
         <div className="absolute -bottom-36 left-1/4 -z-10 h-80 w-80 animate-blob rounded-full bg-lime-300/10 blur-3xl [animation-delay:-7s]" />
-        <div className="flex items-center justify-between gap-10">
-          <div className="max-w-[34rem]">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-lime-700 ring-1 ring-lime-700/20">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-300 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-lime-300" />
-              </span>
-              Live across Bangladesh
-            </span>
-            <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-[1.02] tracking-tight sm:text-[3.4rem]">
-              Small actions, <span className="text-lime-700">cleaner</span> streets.
-            </h1>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-600">
-              Report waste you spot, help collect it, and earn points you can trade for real rewards.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/user/report">
-                  <Camera /> Report waste
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/user/collect">
-                  Find pickups <ArrowRight />
-                </Link>
-              </Button>
-            </div>
-          </div>
-          <HeroArt />
+        {/* Hanging leaves */}
+        <div className="pointer-events-none absolute -right-3 -top-3 w-44 origin-top-right animate-sway sm:w-64 xl:w-72 2xl:w-80" aria-hidden="true">
+          <Image src="/leaves-hanging.webp" alt="" width={1100} height={878} unoptimized className="h-auto w-full" />
         </div>
+
+        <div className="relative z-10 max-w-[34rem] pt-14 sm:pt-6 xl:max-w-[26rem] xl:pt-0 2xl:max-w-[30rem]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-lime-700 ring-1 ring-lime-700/20">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-300 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-lime-300" />
+            </span>
+            Live across Bangladesh
+          </span>
+          <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-[1.02] tracking-tight sm:text-[3.4rem]">
+            Small actions, <span className="text-lime-700">cleaner</span> streets.
+          </h1>
+          <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-ink-600">
+            Report waste you spot, help collect it, and earn points you can trade for real rewards.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link href="/user/report">
+                <Camera /> Report waste
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/user/collect">
+                Find pickups <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <HeroArt />
       </section>
 
       {/* Impact */}
@@ -129,7 +128,7 @@ export default function Home() {
       </section>
 
       {/* Shortcuts and points guide */}
-      <section className="grid gap-6 xl:grid-cols-3">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <h2 className="mb-4 font-display text-2xl font-semibold tracking-tight">Jump back in</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -142,7 +141,7 @@ export default function Home() {
                 <span className={cn("grid h-11 w-11 place-items-center rounded-2xl transition duration-300 group-hover:scale-110", tones[tone])}>
                   <Icon className="h-5 w-5" />
                 </span>
-                <p className="mt-4 font-display text-[17px] font-semibold tracking-tight">{title}</p>
+                <p className="mt-4 font-display text-[1.0625rem] font-semibold tracking-tight">{title}</p>
                 <p className="mt-1 text-sm text-ink-500">{text}</p>
                 <ArrowUpRight className="absolute right-5 top-5 h-5 w-5 text-ink-300 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
               </Link>
@@ -161,7 +160,7 @@ export default function Home() {
             ].map(({ icon: Icon, tone, title, text, pts }) => (
               <li key={title} className="flex items-center gap-3 rounded-2xl bg-ink-50/70 p-3">
                 <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", tones[tone])}>
-                  <Icon className="h-[18px] w-[18px]" />
+                  <Icon className="h-[1.125rem] w-[1.125rem]" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold">{title}</span>
@@ -182,7 +181,7 @@ export default function Home() {
       </section>
 
       {/* Latest reports and AI teaser */}
-      <section className="grid gap-6 xl:grid-cols-3">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="surface p-6 xl:col-span-2">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -212,7 +211,7 @@ export default function Home() {
             {recent?.map((report) => (
               <li key={report.id} className="flex items-center gap-4 py-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lime-600 text-white">
-                  <MapPin className="h-[18px] w-[18px]" />
+                  <MapPin className="h-[1.125rem] w-[1.125rem]" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{report.location}</span>
@@ -234,8 +233,7 @@ export default function Home() {
           </ul>
         </div>
 
-        <div className="relative isolate overflow-hidden rounded-4xl bg-lime-200 p-7 text-ink">
-          <Sparkles className="absolute -right-6 -top-6 -z-10 h-40 w-40 text-ink/[0.07]" />
+        <div className="relative isolate flex flex-col items-start overflow-hidden rounded-4xl bg-lime-200 p-7 text-ink">
           <span className="chip bg-lime-600 text-white">
             <Sparkles className="h-3.5 w-3.5" /> AI assistant
           </span>
@@ -250,6 +248,7 @@ export default function Home() {
               Try Recycling AI <ArrowRight />
             </Link>
           </Button>
+          <Image src="/recycle-bot.webp" alt="" width={518} height={640} unoptimized className="pointer-events-none -mb-2 mt-auto h-48 w-auto animate-float self-end pt-4 2xl:h-52" />
         </div>
       </section>
     </div>

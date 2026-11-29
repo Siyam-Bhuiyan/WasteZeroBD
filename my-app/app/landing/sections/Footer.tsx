@@ -30,12 +30,12 @@ const columns = [
 export function Footer() {
   return (
     <footer className="px-3 pb-3">
-      <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-ink px-5 pt-20 text-white sm:px-8 lg:pt-28">
+      <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-ink pt-20 text-white lg:pt-28 landing-gutter-panel">
         <div className="absolute inset-0 -z-10 bg-grid-light mask-radial opacity-80" />
         <div className="absolute -right-40 -top-40 -z-10 h-[30rem] w-[30rem] animate-blob rounded-full bg-lime-300/20 blur-[120px]" />
         <div className="absolute -bottom-40 -left-32 -z-10 h-[26rem] w-[26rem] animate-blob rounded-full bg-lime-300/10 blur-[120px] [animation-delay:-7s]" />
 
-        <div className="mx-auto max-w-6xl">
+        <div className="landing-wrap">
           <div className="reveal grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div>
               <h2 className="text-5xl font-semibold leading-[0.98] tracking-[-0.04em] text-balance sm:text-6xl lg:text-[5.25rem]">

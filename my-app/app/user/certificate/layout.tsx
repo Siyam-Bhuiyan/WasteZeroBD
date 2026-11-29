@@ -51,7 +51,7 @@ export default function CertificateLayout({
                   done ? "bg-lime-600 text-white" : active ? "bg-lime-600 text-white" : "bg-ink-50 text-ink-400"
                 )}
               >
-                {done ? <Check className="h-5 w-5" /> : <Icon className="h-[18px] w-[18px]" />}
+                {done ? <Check className="h-5 w-5" /> : <Icon className="h-[1.125rem] w-[1.125rem]" />}
               </span>
               <div className="min-w-0">
                 <p className={cn("text-sm font-semibold", active || done ? "text-ink" : "text-ink-500")}>

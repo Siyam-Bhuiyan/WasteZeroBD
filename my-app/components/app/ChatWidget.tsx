@@ -101,7 +101,7 @@ export function ChatWidget() {
                 >
                   {m.text}
                 </p>
-                {m.note && <p className="mt-1 text-[11px] text-ink-400">{m.note}</p>}
+                {m.note && <p className="mt-1 text-[0.6875rem] text-ink-400">{m.note}</p>}
               </div>
             ))}
             {sending && (
@@ -118,7 +118,7 @@ export function ChatWidget() {
                     key={s}
                     type="button"
                     onClick={() => send(s)}
-                    className="rounded-full border border-lime-600/25 bg-white px-3.5 py-2 text-left text-[13px] font-semibold text-ink-700 transition hover:bg-lime-100"
+                    className="rounded-full border border-lime-600/25 bg-white px-3.5 py-2 text-left text-[0.8125rem] font-semibold text-ink-700 transition hover:bg-lime-100"
                   >
                     {s}
                   </button>

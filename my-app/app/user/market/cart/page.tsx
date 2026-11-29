@@ -112,7 +112,7 @@ const Cart = () => {
       />
 
       {loading ? (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
           <div className="space-y-4">
             {[0, 1].map((i) => (
               <div key={i} className="skeleton h-32 rounded-3xl" />
@@ -133,7 +133,7 @@ const Cart = () => {
           }
         />
       ) : (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22.5rem]">
           <ul className="space-y-4">
             {decoratedCartItems.map((item) => (
               <li key={item.id} className="surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
@@ -178,7 +178,7 @@ const Cart = () => {
                     aria-label="Remove"
                     className="grid h-9 w-9 place-items-center rounded-full text-ink-400 transition hover:bg-rose-50 hover:text-rose-600"
                   >
-                    <Trash2 className="h-[18px] w-[18px]" />
+                    <Trash2 className="h-[1.125rem] w-[1.125rem]" />
                   </button>
                 </div>
               </li>

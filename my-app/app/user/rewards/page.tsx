@@ -187,7 +187,7 @@ export default function RewardsPage() {
     return (
       <div className="space-y-6 pt-2">
         <div className="skeleton h-12 w-64" />
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_23.75rem]">
           <div className="space-y-6">
             <div className="skeleton h-56 rounded-4xl" />
             <div className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
@@ -211,7 +211,7 @@ export default function RewardsPage() {
         description="Every report and pickup adds points. Trade them for eco-friendly rewards."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_23.75rem]">
         <div className="space-y-8">
           {/* Balance */}
           <section className="relative isolate overflow-hidden rounded-4xl bg-gradient-to-br from-lime-200 via-lime-100 to-lime-50 p-7 text-ink sm:p-9">
@@ -339,7 +339,7 @@ export default function RewardsPage() {
                   return (
                     <li key={transaction.id} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-ink-50">
                       <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", look.className)}>
-                        <Icon className="h-[18px] w-[18px]" />
+                        <Icon className="h-[1.125rem] w-[1.125rem]" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{transaction.description}</p>

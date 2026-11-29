@@ -24,6 +24,9 @@ export async function POST(req: Request) {
       );
     }
 
+    // Return to whichever address the site is running on (localhost or the live one)
+    const { origin } = new URL(req.url);
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: [
@@ -37,8 +40,8 @@ export async function POST(req: Request) {
         },
       ],
       mode: "payment",
-      success_url: `http://localhost:3000/user/certificate/status?success=true`,
-      cancel_url: `http://localhost:3000/user/certificate/status?canceled=true`,
+      success_url: `${origin}/user/certificate/status?success=true`,
+      cancel_url: `${origin}/user/certificate/status?canceled=true`,
     });
 
     // Insert payment details into the database
