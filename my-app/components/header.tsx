@@ -32,8 +32,8 @@ import { Avatar } from "@/components/app/Avatar";
 import { saveProfileImage } from "@/lib/profileImage";
 import { LOGOUT_EVENT } from "@/lib/events";
 
-const clientID =
-    "BFpR6wWj7Qdf9y1Gjyca6XcSBzhpYZ4fk5LiGiurjFmKg5UovV5rl3yii41-0C0Xb8Ur-zlbmT6h1H9tzXMu6Dc";
+// The Web3Auth project is chosen in settings (.env locally, environment variables on Vercel)
+const clientID = process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID!;
 
 const chainConfig = {
     chainNamespace: CHAIN_NAMESPACES.EIP155,
